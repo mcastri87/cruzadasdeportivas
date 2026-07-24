@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Estado de inscripción — Cruzadas Deportivas</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#00B4A6;--ink:#0E0C1A;--ink2:#3D3A50;--ink3:#8A8799;--bg:#F7F5F0;--white:#fff;--line:#E2DFD8;--green:#1DB87A;--amber:#F5A623;--red:#EF4444;--r:10px}
+body{font-family:'Inter',system-ui;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+.header{background:var(--ink);padding:1.25rem 1.5rem;display:flex;align-items:center;gap:12px}
+.h-logo{font-size:18px;font-weight:700;letter-spacing:.04em;color:#fff}
+.h-sub{font-size:12px;color:rgba(255,255,255,.4)}
+.wrap{max-width:540px;margin:0 auto;padding:2rem 1.5rem}
+.loading{text-align:center;padding:4rem;color:var(--ink3)}
+.spinner{width:36px;height:36px;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{background:var(--white);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.card-hdr{padding:1rem 1.25rem;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(0,180,166,.06),transparent);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3)}
+.card-body{padding:1rem 1.25rem}
+.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.info-row:last-child{border-bottom:none}
+.ik{color:var(--ink3)}.iv{font-weight:600;text-align:right}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge.verde{background:#E8F9F2;color:var(--green)}.badge.ambar{background:#FEF6E4;color:var(--amber)}.badge.rojo{background:#FEE2E2;color:var(--red)}.badge.gris{background:var(--line);color:var(--ink3)}
+.v-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)}
+.v-row:last-child{border-bottom:none}
+.v-name{font-size:14px;font-weight:600}.v-doc{font-size:11px;color:var(--ink3);margin-top:2px}
+.p-row{padding:10px 0;border-bottom:1px solid var(--line)}
+.p-row:last-child{border-bottom:none}
+.p-monto{font-size:16px;font-weight:700}.p-det{font-size:12px;color:var(--ink3);margin-top:2px}
+.saldo-box{background:var(--ink);border-radius:14px;padding:1.25rem;margin-bottom:14px}
+.sb-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:.75rem}
+.sb-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-row:last-of-type{border-bottom:none}
+.sb-name{font-size:13px;color:rgba(255,255,255,.7)}.sb-val{font-size:13px;font-weight:700;color:#fff}
+.sb-total{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-tot-lbl{font-size:12px;color:rgba(255,255,255,.4)}.sb-tot-val{font-size:22px;font-weight:700;color:var(--teal)}
+.error-box{text-align:center;padding:3rem;color:var(--ink3)}
+.error-ico{font-size:48px;margin-bottom:12px}
+.wa-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:#25D366;color:#fff;border-radius:var(--r);font-size:14px;font-weight:600;text-decoration:none;margin-top:1rem}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="h-logo">CRUZADAS DEPORTIVAS</div>
+    <div class="h-sub">Estado de tu inscripción</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div>Cargando tu inscripción...</div>
+  </div>
+
+  <div id="content" style="display:none"></div>
+
+  <div class="error-box" id="error" style="display:none">
+    <div class="error-ico">🔍</div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:8px">Link inválido o expirado</div>
+    <div style="font-size:14px">Este link no corresponde a ninguna inscripción activa.<br>Si necesitás ayuda, escribinos por WhatsApp.</div>
+    <a href="https://wa.me/59897223284" class="wa-btn">📲 Contactar por WhatsApp</a>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const _FB = {
+  apiKey:"AIzaSyCYYCGzqvLYm2j5_fjLzmVbMmVEWuQx0q0",
+  authDomain:"gestion-cruzadas-deportivas.firebaseapp.com",
+  projectId:"gestion-cruzadas-deportivas",
+  storageBucket:"gestion-cruzadas-deportivas.firebasestorage.app",
+  messagingSenderId:"250903416172",
+  appId:"1:250903416172:web:0f67b0dc3aed9eaf32f749"
+};
+const app = initializeApp(_FB);
+const db  = getFirestore(app);
+
+const params = new URLSearchParams(window.location.search);
+const token  = params.get('token');
+
+if (!token) {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('error').style.display   = 'block';
+} else {
+  cargar(token);
+}
+
+async function cargar(token) {
+  try {
+    const q    = query(collection(db,'inscripciones'), where('token_estado','==',token));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('error').style.display   = 'block';
+      return;
+    }
+    const docRef = snap.docs[0];
+    const d      = docRef.data();
+    const id     = docRef.id;
+
+    // Cargar viajeros y pagos
+    const [vSnap, pSnap] = await Promise.all([
+      getDocs(collection(db,'inscripciones',id,'viajeros')),
+      getDocs(collection(db,'inscripciones',id,'pagos'))
+    ]);
+
+    const viajeros = [];
+    vSnap.forEach(v => viajeros.push({ id:v.id, ...v.data() }));
+    const pagos = [];
+    pSnap.forEach(p => pagos.push({ id:p.id, ...p.data() }));
+
+    const totalPagado = pagos.filter(p=>p.estado==='aprobado').reduce((s,p)=>s+(p.monto_usd||p.monto||0),0);
+
+    renderEstado(d, viajeros, pagos, totalPagado);
+    document.getElementById('loading').style.display  = 'none';
+    document.getElementById('content').style.display  = 'block';
+  } catch(e) {
+    console.error(e);
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display   = 'block';
+  }
+}
+
+function renderEstado(d, viajeros, pagos, totalPagado) {
+  const estadoBadge = {
+    nueva:     '<span class="badge ambar">En revisión</span>',
+    revision:  '<span class="badge ambar">En revisión</span>',
+    completa:  '<span class="badge verde">Completa</span>',
+    cancelada: '<span class="badge rojo">Cancelada</span>',
+  }[d.estado] || '<span class="badge gris">—</span>';
+
+  const pagosBadge = pagos.length === 0 ? '<span class="badge gris">Sin pagos</span>'
+    : pagos.every(p=>p.estado==='aprobado') ? '<span class="badge verde">Aprobado</span>'
+    : pagos.some(p=>p.estado==='pendiente') ? '<span class="badge ambar">Pendiente de revisión</span>'
+    : '<span class="badge rojo">Rechazado</span>';
+
+  const viajerosHTML = viajeros.map(v => `
+    <div class="v-row">
+      <div><div class="v-name">${v.nombres||''} ${v.apellidos||''}</div>
+      <div class="v-doc">${v.numero_documento ? 'CI '+v.numero_documento : 'Sin documento aún'}</div></div>
+      ${v.doc_confirmado ? '<span class="badge verde">✓ Doc verificado</span>' : '<span class="badge ambar">Doc pendiente</span>'}
+    </div>`).join('');
+
+  const pagosHTML = pagos.map(p => {
+    const estadoP = p.estado==='aprobado' ? '<span class="badge verde">Aprobado</span>'
+      : p.estado==='rechazado' ? '<span class="badge rojo">Rechazado</span>'
+      : '<span class="badge ambar">En revisión</span>';
+    const montoStr = p.monto_usd ? `USD ${parseFloat(p.monto_usd).toFixed(2)}` : `${p.moneda||'USD'} ${p.monto||0}`;
+    return `<div class="p-row">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div class="p-monto">${montoStr}</div>
+        <div class="p-det">${p.creado_en?.toDate ? p.creado_en.toDate().toLocaleDateString('es-UY') : '—'}</div></div>
+        ${estadoP}
+      </div></div>`;
+  }).join('') || '<div style="text-align:center;padding:1.5rem;color:var(--ink3)">Sin pagos registrados.</div>';
+
+  const saldoHTML = viajeros.map(v => {
+    const pagadoPorV = totalPagado / Math.max(viajeros.length, 1);
+    return `<div class="sb-row"><div class="sb-name">${v.nombres||''} ${v.apellidos||''}</div><div class="sb-val">USD ${pagadoPorV.toFixed(0)} pagado</div></div>`;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Tu inscripción</span>${estadoBadge}</div>
+      <div class="card-body">
+        <div class="info-row"><span class="ik">Responsable</span><span class="iv">${d.responsable_nombres||''} ${d.responsable_apellidos||''}</span></div>
+        <div class="info-row"><span class="ik">Club</span><span class="iv">${d.club||'—'}</span></div>
+        <div class="info-row"><span class="ik">Viaje</span><span class="iv">${d.viaje_destino||'—'}</span></div>
+        <div class="info-row"><span class="ik">Inscripto el</span><span class="iv">${d.creado_en?.toDate ? d.creado_en.toDate().toLocaleDateString('es-UY') : '—'}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Viajeros (${viajeros.length})</span></div>
+      <div class="card-body">${viajerosHTML || '<div style="color:var(--ink3)">Sin viajeros.</div>'}</div>
+    </div>
+
+    <div class="saldo-box">
+      <div class="sb-title">Estado de cuenta</div>
+      ${saldoHTML}
+      <div class="sb-total">
+        <span class="sb-tot-lbl">Total abonado</span>
+        <span class="sb-tot-val">USD ${totalPagado.toFixed(2)}</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Comprobantes</span>${pagosBadge}</div>
+      <div class="card-body">${pagosHTML}</div>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem">
+      <a href="https://wa.me/59897223284" class="wa-btn">📲 Consultas por WhatsApp</a>
+    </div>`;
+}
+</script>
+</body>
+</html>

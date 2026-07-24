@@ -1,0 +1,2911 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Cruzadas — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sw:240px;
+  --fd:'Bebas Neue',sans-serif;--fb:'Inter',system-ui,sans-serif;
+  --bg:#F0EEF8;--white:#FFF;--ink:#12101C;--ink2:#4A4760;--ink3:#9A98AB;
+  --line:#E4E2EE;--line2:#CBC9D8;
+  --gp:linear-gradient(135deg,#6C3AE8,#A855F7);
+  --gb:linear-gradient(135deg,#0EA5E9,#38BDF8);
+  --ga:linear-gradient(135deg,#F59E0B,#FBBF24);
+  --gg:linear-gradient(135deg,#10B981,#34D399);
+  --gr:linear-gradient(135deg,#EF4444,#F87171);
+  --gd:linear-gradient(135deg,#12101C,#2D2A45);
+  --purple:#6C3AE8;--purple-pale:#F3EEFF;--purple-mid:#C4B0F7;
+  --blue:#0EA5E9;--blue-pale:#E0F5FF;
+  --amber:#F59E0B;--amber-pale:#FEF3C7;
+  --green:#10B981;--green-pale:#D1FAE5;
+  --red:#EF4444;--red-pale:#FEE2E2;
+  --r:10px;--rlg:16px;
+  --sh:0 2px 12px rgba(18,16,28,.08);--shlg:0 8px 32px rgba(18,16,28,.14);
+}
+body{font-family:var(--fb);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sb{position:fixed;top:0;left:0;width:240px;height:100vh;background:var(--gd);display:flex;flex-direction:column;z-index:100;box-shadow:4px 0 24px rgba(18,16,28,.18);overflow-y:auto;transition:transform .25s}
+.sb-logo{padding:1.1rem 1rem .9rem;border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.sb-logo img{height:30px;filter:invert(1)}
+.sb-logo-txt{font-family:var(--fd);font-size:15px;letter-spacing:.07em;color:#fff;line-height:1.1}
+.sb-logo-sub{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.sb-sec{padding:.8rem 0 .25rem}
+.sb-sec-lbl{font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.25);padding:0 1rem .35rem}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 1rem;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);cursor:pointer;border-left:3px solid transparent;transition:all .18s;user-select:none}
+.ni:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.06)}
+.ni.active{color:#fff;border-left-color:var(--purple-mid);background:rgba(108,58,232,.18)}
+.ni-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;background:rgba(255,255,255,.08);transition:background .18s}
+.ni.active .ni-ico{background:var(--gp)}.ni:hover .ni-ico{background:rgba(255,255,255,.12)}
+.ni-lbl{flex:1}.ni-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}.ni-badge.p{background:var(--purple)}
+.sb-bot{margin-top:auto;padding:1rem;border-top:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.sb-user{display:flex;align-items:center;gap:9px}
+.sb-av{width:30px;height:30px;border-radius:9px;background:var(--gp);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.sb-uname{font-size:13px;font-weight:600;color:#fff}.sb-urole{font-size:10px;color:rgba(255,255,255,.35)}
+
+/* MAIN */
+.mw{margin-left:240px;min-height:100vh;width:calc(100% - 240px)}
+.topbar{background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:.8rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90;flex-shrink:0}
+.topbar-title{font-family:var(--fd);font-size:22px;letter-spacing:.04em;color:var(--ink)}
+.topbar-right{display:flex;gap:8px}
+
+/* BUTTONS */
+.btn-p{padding:8px 15px;border:none;border-radius:var(--r);color:#fff;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;background:var(--gp);box-shadow:0 4px 12px rgba(108,58,232,.3);transition:opacity .15s}
+.btn-p:hover{opacity:.88}.btn-p.g{background:var(--gg);box-shadow:0 4px 12px rgba(16,185,129,.25)}.btn-p.b{background:var(--gb)}
+.btn-o{padding:8px 15px;background:var(--white);border:1.5px solid var(--line2);border-radius:var(--r);color:var(--ink2);font-family:var(--fb);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-o:hover{background:var(--bg)}
+
+.page{display:none;padding:1.5rem}.page.active{display:block}
+
+/* STATS */
+.hs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:1.5rem}
+.hsc{border-radius:var(--rlg);padding:1.2rem;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shlg)}
+.hsc::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.1)}
+.hsc.p{background:var(--gp)}.hsc.b{background:var(--gb)}.hsc.g{background:var(--gg)}.hsc.a{background:var(--ga)}
+.hsc-val{font-family:var(--fd);font-size:38px;letter-spacing:.02em;line-height:1;margin-bottom:3px}
+.hsc-lbl{font-size:12px;font-weight:500;opacity:.8}.hsc-d{font-size:11px;margin-top:7px;opacity:.7;font-weight:600}
+.hsc-ico{position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.3}
+
+/* SECTION HEAD */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.sh-title{font-size:15px;font-weight:700;color:var(--ink)}.sh-sub{font-size:12px;color:var(--ink3);margin-top:1px}
+
+/* PAGO CARDS */
+.pc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:1.5rem}
+.pc{background:var(--white);border-radius:var(--rlg);box-shadow:var(--sh);overflow:hidden;border:1.5px solid var(--line);transition:box-shadow .2s,transform .2s}
+.pc:hover{box-shadow:var(--shlg);transform:translateY(-2px)}
+.pc-top{padding:1.1rem 1.25rem .9rem;background:linear-gradient(135deg,rgba(108,58,232,.07),rgba(168,85,247,.03));border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between}
+.pc-monto{font-family:var(--fd);font-size:30px;letter-spacing:.02em;color:var(--ink);line-height:1}
+.pc-mon{font-size:13px;font-weight:600;color:var(--purple);margin-top:2px}
+.pc-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:var(--amber-pale);color:var(--amber)}
+.pc-body{padding:1rem 1.25rem}
+.pc-resp{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.pc-det{font-size:12px;color:var(--ink3);margin-bottom:.65rem}
+.pc-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:.65rem}
+.pchip{font-size:11px;padding:3px 8px;background:var(--purple-pale);color:var(--purple);border-radius:20px;font-weight:500}
+.pc-foot{display:flex;gap:7px;padding:.85rem 1.25rem 1rem;border-top:1px solid var(--line);background:#FAFAFE}
+.btn-vc{flex:1;padding:9px;border:1.5px solid var(--line2);border-radius:var(--r);background:var(--white);color:var(--ink2);font-family:var(--fb);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s}
+.btn-vc:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale)}
+.btn-ap{flex:1;padding:9px;border:none;border-radius:var(--r);background:var(--gg);color:#fff;font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(16,185,129,.3);transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn-ap:hover{opacity:.87}
+.btn-re{padding:9px 12px;border:1.5px solid var(--red);border-radius:var(--r);background:transparent;color:var(--red);font-family:var(--fb);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-re:hover{background:var(--red-pale)}
+
+/* INSCRIPCIONES */
+.insc-list{display:flex;flex-direction:column;gap:10px}
+.ir{background:var(--white);border-radius:var(--rlg);border:1.5px solid var(--line);padding:.9rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:all .2s;box-shadow:var(--sh)}
+.ir:hover{box-shadow:var(--shlg);transform:translateY(-1px);border-color:var(--purple-mid)}
+.ir-left{display:flex;align-items:center;gap:11px}
+.ir-av{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.ir-av.c1{background:var(--gp)}.ir-av.c2{background:var(--gb)}.ir-av.c3{background:var(--gg)}.ir-av.c4{background:var(--ga)}
+.ir-name{font-size:14px;font-weight:600;color:var(--ink)}.ir-sub{font-size:12px;color:var(--ink3);margin-top:1px}
+.ir-right{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.badge.nueva{background:var(--blue-pale);color:var(--blue)}.badge.revision{background:var(--amber-pale);color:var(--amber)}
+.badge.completa{background:var(--green-pale);color:var(--green)}.badge.pend{background:var(--amber-pale);color:var(--amber)}
+.badge.aprobado{background:var(--green-pale);color:var(--green)}.badge.rechazado{background:var(--red-pale);color:var(--red)}
+.badge.dok{background:var(--green-pale);color:var(--green)}.badge.dpend{background:var(--line);color:var(--ink3)}
+
+/* TABLA */
+.tw{background:var(--white);border:1.5px solid var(--line);border-radius:var(--rlg);overflow:hidden;box-shadow:var(--sh)}
+.tw-hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.tw-title{font-size:14px;font-weight:700;color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--bg)}
+th{padding:9px 13px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+td{padding:10px 13px;border-top:1px solid var(--line);font-size:13px;vertical-align:middle}
+tr:hover td{background:#F8F7FE;cursor:pointer}
+.cn{font-weight:600;color:var(--ink)}.cs{font-size:11px;color:var(--ink3);margin-top:1px}
+.tr-group-sep td{border-top:3px solid var(--line);background:var(--bg)!important}
+
+/* DETALLE */
+.detail-grid{display:grid;grid-template-columns:1fr 330px;gap:16px}
+.dc{background:var(--white);border:1.5px solid var(--line);border-radius:var(--rlg);overflow:hidden;box-shadow:var(--sh);margin-bottom:13px}
+.dc-hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(108,58,232,.05),rgba(168,85,247,.02))}
+.dc-title{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink3)}
+.dc-body{padding:15px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.ik{color:var(--ink3);font-weight:500}.iv{color:var(--ink);font-weight:600;text-align:right}
+.vrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:none}
+.vname{font-size:13px;font-weight:600;color:var(--ink)}.vdoc{font-size:11px;color:var(--ink3);margin-top:2px}
+.vrow-acts{display:flex;gap:5px;flex-shrink:0;align-items:center;flex-wrap:wrap}
+.vbtn{padding:4px 9px;border:1.5px solid var(--line2);border-radius:7px;background:var(--white);font-family:var(--fb);font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.vbtn.e:hover{border-color:var(--purple);color:var(--purple);background:var(--purple-pale)}
+.vbtn.m:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale)}
+.vbtn.d:hover{border-color:var(--red);color:var(--red);background:var(--red-pale)}
+.dbtn{padding:5px 10px;background:var(--bg);border:1.5px solid var(--line2);border-radius:8px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .15s}
+.dbtn:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-pale)}
+.pd-row{padding:11px 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:11px}
+.pd-row:last-child{border-bottom:none}
+.pd-m{font-size:17px;font-weight:700;color:var(--ink)}.pd-d{font-size:11px;color:var(--ink3);margin-top:2px}
+.pd-acts{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex-shrink:0}
+.btn-sm-ap{padding:5px 11px;border:none;border-radius:7px;background:var(--gg);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.btn-sm-re{padding:5px 11px;border:1.5px solid var(--red);border-radius:7px;background:transparent;color:var(--red);font-size:12px;font-weight:600;cursor:pointer}
+.btn-sm-v{padding:4px 9px;border:1.5px solid var(--line2);border-radius:7px;background:var(--white);color:var(--ink2);font-size:11px;cursor:pointer}
+
+/* SALDO */
+.saldo-card{border-radius:var(--rlg);padding:1.25rem;background:var(--gd);box-shadow:var(--shlg);margin-bottom:13px}
+.sc-title{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:.85rem}
+.sv{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.sv:last-of-type{border-bottom:none}
+.sv-name{font-size:13px;font-weight:500;color:rgba(255,255,255,.7)}.sv-val{font-size:13px;font-weight:700;color:#fff}
+.sv-cat{font-size:10px;color:rgba(255,255,255,.4);margin-top:1px}
+.saldo-tot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.1)}
+.st-lbl{font-size:12px;color:rgba(255,255,255,.4)}.st-val{font-family:var(--fd);font-size:28px;letter-spacing:.02em;color:var(--purple-mid)}
+
+/* PRECIO ROWS */
+.pr-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.pr-row:last-child{border-bottom:none}
+.pr-name{font-size:13px;font-weight:600;color:var(--ink)}
+.pr-sel{padding:5px 9px;border:1.5px solid var(--line2);border-radius:7px;font-family:var(--fb);font-size:12px;color:var(--ink2);background:var(--white);outline:none;cursor:pointer}
+.pr-sel:focus{border-color:var(--purple)}
+.nota{width:100%;border:1.5px solid var(--line2);border-radius:var(--r);padding:8px 10px;font-family:var(--fb);font-size:13px;color:var(--ink);resize:none;outline:none;min-height:65px}
+.nota:focus{border-color:var(--purple)}
+
+/* QA */
+.qa{width:100%;padding:11px;border-radius:var(--rlg);font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:7px;transition:opacity .15s;border:none}
+.qa:last-child{margin-bottom:0}.qa:hover{opacity:.85}
+.qa.p{background:var(--gp);color:#fff;box-shadow:0 4px 12px rgba(108,58,232,.3)}
+.qa.g{background:var(--gg);color:#fff;box-shadow:0 4px 12px rgba(16,185,129,.25)}
+.qa.o{background:var(--white);color:var(--ink2);border:1.5px solid var(--line2)}
+
+/* ── CLUBS PAGE (unificada) ── */
+.club-card{background:var(--white);border:1.5px solid var(--line);border-radius:var(--rlg);padding:0;margin-bottom:16px;box-shadow:var(--sh);overflow:hidden;transition:box-shadow .2s}
+.club-card:hover{box-shadow:var(--shlg)}
+.club-card-stripe{height:5px;width:100%}
+.club-card-stripe.p{background:var(--gp)}.club-card-stripe.b{background:var(--gb)}
+.club-card-stripe.a{background:var(--ga)}.club-card-stripe.g{background:var(--gg)}
+.club-card-stripe.gr{background:linear-gradient(135deg,#94A3B8,#CBD5E1)}
+.club-card-top{padding:1.1rem 1.25rem .9rem;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.club-name{font-family:var(--fd);font-size:26px;letter-spacing:.04em;color:var(--ink);line-height:1}
+.club-dest{font-size:13px;color:var(--ink2);font-weight:500;margin-top:3px}
+.club-fecha{font-size:12px;color:var(--purple);font-weight:600;margin-top:2px}
+.club-actions{display:flex;gap:7px;align-items:flex-start;flex-shrink:0}
+.club-precios{padding:.5rem 1.25rem .6rem;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.precio-chip{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--white);border:1.5px solid var(--line2);color:var(--ink2)}
+.club-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.cstat{text-align:center;padding:.75rem .5rem;border-right:1px solid var(--line)}
+.cstat:last-child{border-right:none}
+.cstat-val{font-size:20px;font-weight:700;color:var(--ink);line-height:1}
+.cstat-lbl{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.club-viajeros-wrap{border-top:1px solid var(--line);display:none}
+.club-viajeros-wrap.open{display:block}
+.club-viajeros-hdr{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.25rem;background:var(--bg);border-bottom:1px solid var(--line)}
+.ep{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700}
+.ep.activo{background:var(--green-pale);color:var(--green)}.ep.indef{background:var(--bg);color:var(--ink3);border:1px solid var(--line2)}
+
+/* ── GASTOS ── */
+.gasto-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:1.5rem}
+@media(max-width:800px){.gasto-grid{grid-template-columns:1fr 1fr}}
+.ghstat{border-radius:var(--rlg);padding:1.2rem;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shlg)}
+.ghstat.cobrado{background:var(--gg)}.ghstat.gastos{background:var(--gr)}.ghstat.ganancia{background:var(--gp)}
+.ghstat-val{font-family:var(--fd);font-size:34px;letter-spacing:.02em;line-height:1;margin-bottom:3px}
+.ghstat-lbl{font-size:12px;opacity:.8}
+.gasto-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gasto-row:last-child{border-bottom:none}
+.gasto-nombre{font-size:13px;font-weight:600;color:var(--ink)}.gasto-det{font-size:11px;color:var(--ink3);margin-top:1px}
+.gasto-tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.gasto-tag.realizado{background:var(--red-pale);color:var(--red)}
+.gasto-monto{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;flex-shrink:0;margin-left:auto;text-align:right}
+.gasto-mon-orig{font-size:10px;color:var(--ink3);margin-top:1px}
+.gbtn{width:26px;height:26px;border:1.5px solid var(--line2);border-radius:6px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:12px;flex-shrink:0;transition:all .15s}
+.gbtn:hover{border-color:var(--red);color:var(--red);background:var(--red-pale)}
+
+/* ── PREVISION ── */
+.prev-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.prev-row:last-child{border-bottom:none}
+.prev-nombre{font-size:13px;font-weight:600;color:var(--ink);flex:1}
+.prev-monto{font-size:13px;font-weight:700;color:var(--amber)}
+.prev-real{font-size:13px;font-weight:700;color:var(--green)}
+
+/* ── CONFIGURACION ── */
+.config-card{background:var(--white);border:1.5px solid var(--line);border-radius:var(--rlg);padding:1.25rem;margin-bottom:14px;box-shadow:var(--sh)}
+.config-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.cat-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cat-row:last-child{border-bottom:none}
+.cat-nombre{font-size:13px;font-weight:600;color:var(--ink);width:160px;flex-shrink:0}
+.cat-input{padding:7px 10px;border:1.5px solid var(--line2);border-radius:var(--r);font-family:var(--fb);font-size:13px;color:var(--ink);width:100px;outline:none}
+.cat-input:focus{border-color:var(--purple)}
+.cat-mon{font-size:12px;color:var(--ink3);font-weight:500}
+
+/* FILTERS */
+.fsel{padding:6px 11px;border:1.5px solid var(--line2);border-radius:var(--r);font-family:var(--fb);font-size:12px;color:var(--ink2);background:var(--white);cursor:pointer;outline:none}
+.fsel:focus{border-color:var(--purple)}
+.sbox{display:flex;align-items:center;gap:5px;padding:6px 11px;border:1.5px solid var(--line2);border-radius:var(--r);background:var(--white)}
+.sbox input{border:none;outline:none;font-family:var(--fb);font-size:12px;color:var(--ink);width:140px}
+.xl{display:flex;align-items:center;gap:5px;padding:8px 15px;background:var(--gg);border:none;border-radius:var(--r);color:#fff;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(16,185,129,.3)}
+.xl:hover{opacity:.87}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:1.25rem;background:rgba(0,0,0,.04);padding:4px;border-radius:11px;width:fit-content}
+.tab{padding:6px 17px;font-size:13px;font-weight:500;color:var(--ink3);cursor:pointer;border-radius:8px;transition:all .15s}
+.tab:hover{color:var(--ink)}.tab.active{background:var(--white);color:var(--purple);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+
+/* BACK */
+.back{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;background:var(--white);border:1.5px solid var(--line2);border-radius:var(--r);font-size:13px;color:var(--ink2);cursor:pointer;margin-bottom:1.25rem;font-family:var(--fb)}
+.back:hover{background:var(--bg)}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(18,16,28,.6);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.mo.show{display:flex}
+.md{background:var(--white);border-radius:var(--rlg);width:90%;max-width:500px;max-height:88vh;overflow-y:auto;box-shadow:0 24px 64px rgba(18,16,28,.25)}
+.md-hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--line)}
+.md-title{font-size:15px;font-weight:700;color:var(--ink)}
+.md-x{width:26px;height:26px;border:1.5px solid var(--line2);border-radius:7px;background:transparent;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.md-body{padding:1.25rem}
+.mf{margin-bottom:.9rem}
+.mf label{display:block;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.mf input,.mf select,.mf textarea{width:100%;padding:9px 11px;border:1.5px solid var(--line2);border-radius:var(--r);font-family:var(--fb);font-size:14px;outline:none}
+.mf input:focus,.mf select:focus{border-color:var(--purple)}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.md-foot{padding:.9rem 1.25rem;border-top:1px solid var(--line);display:flex;gap:7px;justify-content:flex-end}
+.cot-box{margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:var(--r);font-size:12px;color:var(--ink2);display:none}
+.cot-box.show{display:block}
+
+@media(max-width:900px){
+  .sb{transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .mw{margin-left:0!important;width:100%!important}
+  .mt{display:flex!important}
+  .hs{grid-template-columns:repeat(2,1fr)}
+  .pc-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr}
+  .gasto-grid{grid-template-columns:1fr 1fr}
+  .club-stats{grid-template-columns:repeat(2,1fr)}
+  .topbar-title{font-size:16px}
+  .page{padding:1rem}
+  table{font-size:12px}
+  th,td{padding:7px 8px}
+}
+@media(max-width:500px){
+  .hs{grid-template-columns:1fr 1fr}
+  .gasto-grid{grid-template-columns:1fr}
+  .m2{grid-template-columns:1fr}
+  .m3{grid-template-columns:1fr}
+  .md{width:96%;max-height:92vh}
+  .pc-top{flex-direction:column;gap:8px}
+  .pc-monto{font-size:24px}
+  .ir{flex-direction:column;align-items:flex-start;gap:8px}
+  .ir-right{justify-content:flex-start}
+  .vrow{flex-wrap:wrap}
+  .vrow-acts{width:100%;justify-content:flex-start}
+  .cola-split{grid-template-columns:1fr}
+  .cola-card{width:98%}
+  .doc-split{grid-template-columns:1fr}
+  .hsc-val{font-size:28px}
+  .club-stats{grid-template-columns:repeat(2,1fr)}
+  .page{padding:.75rem}
+  .sh{flex-direction:column;align-items:flex-start;gap:8px}
+  .topbar{padding:.6rem 1rem}
+}
+.mt{display:none;align-items:center;justify-content:center;width:36px;height:36px;border:1.5px solid var(--line2);border-radius:7px;background:var(--white);cursor:pointer;font-size:18px}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(18,16,28,.5);z-index:99}
+.sb-ov.show{display:block}
+.doc-confirm-modal{max-width:680px!important}
+.doc-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1rem}
+@media(max-width:560px){.doc-split{grid-template-columns:1fr}}
+.doc-img-box{background:#111;border-radius:var(--r);overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center;position:relative}
+.doc-img-box img{width:100%;height:auto;display:block;border-radius:var(--r)}
+.doc-img-placeholder{text-align:center;color:rgba(255,255,255,.4);padding:2rem}
+.doc-img-placeholder .ico{font-size:40px;margin-bottom:8px}
+.doc-img-placeholder p{font-size:12px}
+.doc-data-box{display:flex;flex-direction:column;gap:8px}
+.doc-field{background:var(--bg);border-radius:var(--r);padding:9px 12px}
+.doc-field-lbl{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:3px}
+.doc-field-val{font-size:15px;font-weight:600;color:var(--ink)}
+.doc-field.mismatch{background:var(--red-pale);border:1.5px solid rgba(239,68,68,.25)}
+.doc-field.mismatch .doc-field-lbl{color:var(--red)}
+.doc-field.mismatch .doc-field-val{color:var(--red)}
+.doc-status-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:var(--r);margin-bottom:10px}
+.doc-status-row.pendiente{background:var(--amber-pale);border:1.5px solid rgba(245,158,11,.25)}
+.doc-status-row.confirmado{background:var(--green-pale);border:1.5px solid rgba(16,185,129,.25)}
+.doc-status-lbl{font-size:13px;font-weight:600}
+.doc-status-row.pendiente .doc-status-lbl{color:var(--amber)}
+.doc-status-row.confirmado .doc-status-lbl{color:var(--green)}
+.badge-doc-confirm{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.badge-doc-confirm.pendiente{background:var(--amber-pale);color:var(--amber);animation:pulse-amber 2s infinite}
+.badge-doc-confirm.confirmado{background:var(--green-pale);color:var(--green)}
+.badge-doc-confirm.sin-doc{background:var(--line);color:var(--ink3)}
+@keyframes pulse-amber{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}50%{box-shadow:0 0 0 4px rgba(245,158,11,0)}}
+
+/* ALERTAS PROMINENTES */
+.alerta-strip{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r);margin-bottom:10px;font-size:13px;font-weight:600;border:2px solid}
+.alerta-strip.amber{background:var(--amber-pale);border-color:var(--amber);color:var(--amber)}
+.alerta-strip.red{background:var(--red-pale);border-color:var(--red);color:var(--red)}
+.alerta-strip .alerta-count{font-family:var(--fd);font-size:22px;letter-spacing:.02em;line-height:1;flex-shrink:0}
+.alerta-strip .alerta-txt{flex:1}
+.alerta-strip .alerta-btn{padding:5px 12px;border:none;border-radius:7px;font-family:var(--fb);font-size:12px;font-weight:700;cursor:pointer;background:currentColor;color:#fff;white-space:nowrap;opacity:.9}
+
+/* PAGO CARD pulsante cuando hay pendientes */
+.pc-top.urgente{background:linear-gradient(135deg,rgba(239,68,68,.08),rgba(248,113,113,.03))}
+.pc-monto.urgente{color:var(--red)}
+.mav-tarifa-sel{border-color:var(--purple)!important;background:var(--purple-pale)!important}
+.mav-tarifa-sel span{color:var(--purple)!important}
+.sec{display:none}.sec.active{display:block}
+
+/* ── COLA DE VERIFICACIÓN ── */
+.cola-overlay{position:fixed;inset:0;background:rgba(14,12,26,.85);z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(6px)}
+.cola-overlay.show{display:flex}
+.cola-card{background:var(--white);border-radius:var(--rlg);width:90%;max-width:700px;max-height:92vh;overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.4);position:relative}
+.cola-hdr{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:1}
+.cola-titulo{font-size:15px;font-weight:700;color:var(--ink)}
+.cola-prog{font-size:12px;color:var(--ink3);font-family:var(--fm)}
+.cola-close{width:28px;height:28px;border:1.5px solid var(--line2);border-radius:7px;background:transparent;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--ink3)}
+.cola-body{padding:1.25rem}
+.cola-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1rem}
+@media(max-width:560px){.cola-split{grid-template-columns:1fr}}
+.cola-img-wrap{background:#111;border-radius:var(--r);min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.cola-img-wrap img{width:100%;display:block;border-radius:var(--r)}
+.cola-img-ph{text-align:center;color:rgba(255,255,255,.4);padding:2rem}
+.cola-fields{display:flex;flex-direction:column;gap:10px}
+.cola-field{background:var(--bg);border-radius:var(--r);padding:9px 12px}
+.cola-field label{display:block;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+.cola-field input{width:100%;border:none;background:transparent;font-family:var(--fb);font-size:14px;font-weight:600;color:var(--ink);outline:none}
+.cola-status{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--r);margin-bottom:1rem;font-size:13px;font-weight:600}
+.cola-status.pendiente{background:var(--amber-pale);color:var(--amber)}
+.cola-status.confirmado{background:var(--green-pale);color:var(--green)}
+.cola-foot{display:flex;gap:8px;padding:1rem 1.25rem;border-top:1px solid var(--line);flex-wrap:wrap}
+.cola-btn-conf{flex:1;padding:11px;border:none;border-radius:var(--r);background:var(--gg);color:#fff;font-family:var(--fb);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.cola-btn-skip{padding:11px 16px;border:1.5px solid var(--line2);border-radius:var(--r);background:var(--white);color:var(--ink2);font-family:var(--fb);font-size:13px;cursor:pointer}
+.cola-kbd{font-size:10px;font-family:var(--fm);background:var(--bg);padding:2px 6px;border-radius:4px;color:var(--ink3);border:1px solid var(--line2)}
+
+/* Cola pagos */
+.cola-pago-wrap{max-width:440px}
+.cola-pago-info{background:var(--bg);border-radius:var(--r);padding:1rem;margin-bottom:1rem}
+.cola-pago-monto{font-family:var(--fd);font-size:36px;letter-spacing:.02em;color:var(--ink)}
+.cola-pago-det{font-size:13px;color:var(--ink2);margin-top:4px}
+.cola-pago-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cola-pago-img{background:#111;border-radius:var(--r);min-height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;overflow:hidden}
+.cola-pago-img img{width:100%}
+.cola-pago-img .ph{color:rgba(255,255,255,.4);text-align:center;padding:2rem}
+</style>
+</head>
+<body>
+<div class="sb-ov" id="sb-ov" onclick="closeSB()"></div>
+
+<!-- LOGIN -->
+<div id="login-screen" style="position:fixed;inset:0;background:var(--gd);z-index:999;display:flex;align-items:center;justify-content:center">
+  <div style="background:var(--white);border-radius:var(--rlg);padding:2rem;width:90%;max-width:360px;box-shadow:0 24px 64px rgba(0,0,0,.3);text-align:center">
+    
+    <div style="font-family:var(--fd);font-size:28px;letter-spacing:.04em;margin-bottom:.25rem;color:var(--ink)">ACCESO ADMIN</div>
+    <div style="font-size:13px;color:var(--ink3);margin-bottom:2rem">Cruzadas Deportivas</div>
+
+    <button onclick="loginConGoogle()" id="btn-google" style="
+      width:100%;padding:12px 16px;
+      background:#fff;border:1.5px solid #dadce0;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;gap:12px;
+      font-family:var(--fb);font-size:15px;font-weight:500;color:#3c4043;
+      cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1);
+      transition:box-shadow .2s;
+    " onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.15)'" onmouseout="this.style.boxShadow='0 1px 4px rgba(0,0,0,.1)'">
+      <svg width="20" height="20" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Continuar con Google
+    </button>
+
+    <div id="login-err" style="margin-top:1rem;font-size:12px;color:var(--red);display:none">
+      Acceso denegado. Solo cuentas autorizadas pueden ingresar.
+    </div>
+
+
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sb" id="sb">
+  <div class="sb-logo">
+    
+    <div><div class="sb-logo-txt">CRUZADAS</div><div class="sb-logo-sub">Panel de gestión</div></div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Principal</div>
+    <div class="ni active" onclick="nav('pagos',this)"><div class="ni-ico">💳</div><span class="ni-lbl">Pagos pendientes</span><span class="ni-badge" id="badge-pagos" style="display:none">0</span></div>
+    <div class="ni" onclick="nav('inscripciones',this)"><div class="ni-ico">📋</div><span class="ni-lbl">Inscripciones</span><span class="ni-badge p" id="badge-insc" style="display:none">0</span></div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Gestión</div>
+    <div class="ni" onclick="nav('clubs',this)"><div class="ni-ico">🏟️</div><span class="ni-lbl">Viajes</span></div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Finanzas</div>
+    <div class="ni" onclick="nav('gastos',this)"><div class="ni-ico">💰</div><span class="ni-lbl">Gastos del viaje</span></div>
+    <div class="ni" onclick="nav('prevision',this)"><div class="ni-ico">📊</div><span class="ni-lbl">Previsión de gastos</span></div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Sistema</div>
+    <div class="ni" onclick="nav('config',this)"><div class="ni-ico">⚙️</div><span class="ni-lbl">Configuración</span></div>
+  </div>
+  <div class="sb-bot">
+    <div class="sb-user" style="margin-bottom:.75rem">
+      <div class="sb-av">M</div>
+      <div><div class="sb-uname">Marcelo</div><div class="sb-urole">Administrador</div></div>
+    </div>
+    <button onclick="logoutAdmin()" style="width:100%;padding:7px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:7px;color:rgba(255,255,255,.45);font-family:var(--fb);font-size:12px;cursor:pointer;transition:all .15s" onmouseover="this.style.background='rgba(255,255,255,.12)'" onmouseout="this.style.background='rgba(255,255,255,.07)'">
+      Cerrar sesión
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="mw">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:11px">
+      <button class="mt" onclick="toggleSB()">☰</button>
+      <div class="topbar-title" id="tb-title">Pagos pendientes</div>
+    </div>
+    <div class="topbar-right" id="tb-right">
+      <button class="btn-o" onclick="nav('clubs',document.querySelectorAll('.ni')[4]);showMV()">+ Nuevo viaje</button>
+    </div>
+  </div>
+
+  <!-- ═══ PAGOS ═══ -->
+  <div class="page active" id="page-pagos">
+    <div class="hs">
+      <div class="hsc p"><div class="hsc-ico">💳</div><div class="hsc-val" id="stat-para-aprobar">0</div><div class="hsc-lbl">Para aprobar</div><div class="hsc-d" id="stat-pa-det"></div></div>
+      <div class="hsc b"><div class="hsc-ico">📋</div><div class="hsc-val" id="stat-insc">0</div><div class="hsc-lbl">Inscripciones activas</div><div class="hsc-d" id="stat-insc-det"></div></div>
+      <div class="hsc g"><div class="hsc-ico">✅</div><div class="hsc-val" id="stat-cobrado">USD 0</div><div class="hsc-lbl">Cobrado</div><div class="hsc-d" id="stat-cobrado-det"></div></div>
+      <div class="hsc a"><div class="hsc-ico">👥</div><div class="hsc-val" id="stat-viajeros">0</div><div class="hsc-lbl">Viajeros</div><div class="hsc-d" id="stat-viajeros-det"></div></div>
+    </div>
+    <div id="alertas-wrap" style="margin-bottom:1rem"></div>
+    <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap" id="cola-btns-wrap">
+      <button onclick="abrirColaDocs()" id="cola-docs-btn" style="display:none;padding:9px 16px;background:var(--amber-pale);border:1.5px solid var(--amber);border-radius:var(--r);color:var(--amber);font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px">
+        🔍 Verificar documentos <span id="cola-docs-count" style="background:var(--amber);color:#fff;padding:2px 7px;border-radius:20px;font-size:11px">0</span>
+      </button>
+      <button onclick="abrirColaPagos()" id="cola-pagos-btn" style="display:none;padding:9px 16px;background:var(--red-pale);border:1.5px solid var(--red);border-radius:var(--r);color:var(--red);font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px">
+        💳 Revisar comprobantes <span id="cola-pagos-count" style="background:var(--red);color:#fff;padding:2px 7px;border-radius:20px;font-size:11px">0</span>
+      </button>
+    </div>
+    <div class="sh"><div><div class="sh-title">Comprobantes para revisar</div><div class="sh-sub">Aprobá o rechazá — el responsable recibe WhatsApp automático.</div></div></div>
+    <div class="pc-grid" id="pc-grid-wrap">
+      <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--ink3);background:var(--white);border-radius:var(--rlg);border:1.5px solid var(--line)" id="pc-empty-msg">
+        No hay comprobantes pendientes de revisión.
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ INSCRIPCIONES ═══ -->
+  <div class="page" id="page-inscripciones">
+    <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center">
+      <select class="fsel" id="insc-fil-viaje"><option value="">Todos los viajes</option></select>
+      <select class="fsel" id="insc-fil-club"><option value="">Todos los clubs</option></select>
+      <select class="fsel"><option>Todos los estados</option><option>Nueva</option><option>En revisión</option><option>Completa</option></select>
+      <div class="sbox"><span>🔍</span><input placeholder="Buscar..."/></div>
+      <button class="xl" onclick="alert('📥 Exportando Excel...')">📥 Exportar</button>
+    </div>
+    <div class="insc-list" id="insc-list">
+      <div style="text-align:center;padding:3rem;color:var(--ink3)">No hay inscripciones registradas aún.</div>
+    </div>
+  </div>
+
+  <!-- ═══ DETALLE INSCRIPCIÓN ═══ -->
+  <div class="page" id="page-detalle">
+    <button class="back" onclick="nav('inscripciones',document.querySelectorAll('.ni')[1])">← Volver</button>
+    <div id="detalle-alertas" style="margin-bottom:1rem"></div>
+    <div class="detail-grid">
+      <div>
+        <div class="dc"><div class="dc-hdr"><span class="dc-title">Información general</span><span class="badge nueva" id="det-estado-badge">Nueva</span></div><div class="dc-body" id="det-info-body">
+          <div class="info-row"><span class="ik">Responsable</span><span class="iv" id="det-responsable">—</span></div>
+          <div class="info-row"><span class="ik">Teléfono</span><span class="iv" id="det-telefono">—</span></div>
+          <div class="info-row"><span class="ik">Club</span><span class="iv" id="det-club">—</span></div>
+          <div class="info-row"><span class="ik">Viaje</span><span class="iv" id="det-viaje">—</span></div>
+          <div class="info-row"><span class="ik">Inscripción</span><span class="iv" id="det-fecha">—</span></div>
+        </div></div>
+        <div class="dc"><div class="dc-hdr"><span class="dc-title">Viajeros</span><span class="badge dok" id="det-docs-badge">—</span></div>
+          <div class="dc-body" id="detalle-viajeros-body">
+            <div style="text-align:center;padding:1.5rem;color:var(--ink3)">Sin viajeros registrados.</div>
+          </div>
+        </div>
+        <div class="dc"><div class="dc-hdr"><span class="dc-title">Pagos</span><button class="btn-p" style="font-size:11px;padding:5px 10px" onclick="showMPM()">+ Manual</button></div>
+          <div class="dc-body" id="det-pagos-body">
+            <div style="text-align:center;padding:1.5rem;color:var(--ink3)">Sin pagos registrados.</div>
+          </div>
+        </div>
+        <div class="dc"><div class="dc-hdr"><span class="dc-title">Nota interna</span></div><div class="dc-body"><textarea class="nota" id="det-nota" placeholder="Notas sobre esta inscripción..."></textarea><button class="btn-o" style="margin-top:8px;font-size:12px;padding:6px 14px">Guardar</button></div></div>
+      </div>
+      <div>
+        <div class="saldo-card"><div class="sc-title">Estado de cuenta</div>
+          <div id="det-saldo-body" style="color:rgba(255,255,255,.4);font-size:13px;padding:.5rem 0">Sin datos de pago aún.</div>
+          <div class="saldo-tot"><span class="st-lbl">Saldo pendiente</span><span class="st-val" id="det-saldo-total">USD 0</span></div>
+        </div>
+        <div class="dc"><div class="dc-hdr"><span class="dc-title">Categoría por viajero</span></div>
+          <div class="dc-body" id="det-cat-body"><div style="color:var(--ink3);font-size:13px">Sin viajeros aún.</div></div>
+        </div>
+        <div class="dc"><div class="dc-hdr"><span class="dc-title">Acciones</span></div><div class="dc-body">
+          <button class="qa p" id="det-wa-btn" onclick="alert('Enviar WhatsApp al responsable')">📲 Enviar WhatsApp</button>
+          <button class="qa g" onclick="alert('Exportando...')">📥 Exportar grupo</button>
+          <button class="qa o" onclick="alert('Link copiado')">🔗 Copiar link de estado</button>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GASTOS REALIZADOS ═══ -->
+  <div class="page" id="page-gastos">
+    <!-- Pantalla de seleccion de viaje -->
+    <div id="gastos-sel-screen">
+      <div style="font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:1rem">Selecciona un viaje:</div>
+      <div id="gastos-viaje-btns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+    </div>
+    <!-- Contenido del viaje -->
+    <div id="gastos-content" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center">
+        <button class="btn-o" onclick="volverGastos()" style="font-size:12px">← Volver</button>
+        <span style="font-size:15px;font-weight:700;color:var(--ink)" id="gastos-titulo">—</span>
+        <button class="btn-p" onclick="showMGasto()">+ Agregar gasto</button>
+        <button class="xl" onclick="alert('Exportando...')">Exportar</button>
+      </div>
+    <div class="gasto-grid">
+      <div class="ghstat cobrado"><div style="position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.25">💰</div><div class="ghstat-val" id="gs-cobrado">USD 0</div><div class="ghstat-lbl">Total cobrado</div></div>
+      <div class="ghstat gastos"><div style="position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.25">📤</div><div class="ghstat-val" id="gs-gasto">USD 0</div><div class="ghstat-lbl">Gastos realizados (en USD)</div></div>
+      <div class="ghstat ganancia"><div style="position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.25">📈</div><div class="ghstat-val" id="gs-gan">USD 0</div><div class="ghstat-lbl">Ganancia</div></div>
+    </div>
+    <div class="tw">
+      <div class="tw-hdr"><span class="tw-title">Gastos realizados</span></div>
+      <div style="padding:1rem 1.25rem" id="g-list"><div style="text-align:center;padding:2rem;color:var(--ink3)">No hay gastos registrados. Agregá el primero.</div></div>
+    </div>
+    </div><!-- /gastos-content -->
+  </div>
+
+  <!-- ═══ PREVISION DE GASTOS ═══ -->
+  <div class="page" id="page-prevision">
+    <div id="prev-sel-screen">
+      <div style="font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:1rem">Selecciona un viaje:</div>
+      <div id="prev-viaje-btns" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+    </div>
+    <div id="prev-content" style="display:none">
+      <div style="display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center">
+        <button class="btn-o" onclick="volverPrev()" style="font-size:12px">← Volver</button>
+        <span style="font-size:15px;font-weight:700;color:var(--ink)" id="prev-titulo">—</span>
+        <button class="btn-p" onclick="showMPrevision()">+ Agregar item</button>
+        <button class="xl" onclick="alert('Exportando...')">Exportar</button>
+      </div>
+    <div class="gasto-grid">
+      <div class="ghstat cobrado"><div style="position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.25">💰</div><div class="ghstat-val" id="pv-cobrado">USD 0</div><div class="ghstat-lbl">Cobrado del viaje</div></div>
+      <div class="ghstat gastos" style="background:var(--ga)"><div style="position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.25">📋</div><div class="ghstat-val" id="pv-prev">USD 0</div><div class="ghstat-lbl">Total previsto</div></div>
+      <div class="ghstat ganancia"><div style="position:absolute;top:.9rem;right:1rem;font-size:22px;opacity:.25">📈</div><div class="ghstat-val" id="pv-gan">USD 0</div><div class="ghstat-lbl">Ganancia proyectada</div></div>
+    </div>
+    <div class="tw">
+      <div class="tw-hdr"><span class="tw-title">Ítems de previsión</span></div>
+      <div style="padding:1rem 1.25rem" id="pv-list"></div>
+    </div>
+    </div><!-- /prev-content -->
+  </div>
+
+  <!-- ═══ CLUBS Y VIAJES (UNIFICADOS) ═══ -->
+  <div class="page" id="page-clubs">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1.25rem;gap:8px">
+      <button class="btn-p" onclick="showMV()">+ Nuevo viaje</button>
+    </div>
+    <div id="clubs-list"></div>
+  </div>
+
+  <!-- ═══ VIAJE DETALLE — VIAJEROS ═══ -->
+  <div class="page" id="page-viaje-detalle">
+    <button class="back" onclick="volverAViajes()">← Volver a Viajes</button>
+    <div style="margin-bottom:1.25rem">
+      <div style="font-family:var(--fd);font-size:28px;letter-spacing:.04em;color:var(--ink)" id="vd-club">—</div>
+      <div style="font-size:14px;color:var(--ink2);font-weight:500;margin-top:2px" id="vd-dest-sub">—</div>
+    </div>
+    <div class="hs" style="grid-template-columns:repeat(4,1fr)">
+      <div class="hsc p"><div class="hsc-val" id="vd-s1">—</div><div class="hsc-lbl">Inscripciones</div></div>
+      <div class="hsc b"><div class="hsc-val" id="vd-s2">—</div><div class="hsc-lbl">Viajeros</div></div>
+      <div class="hsc g"><div class="hsc-val" id="vd-s3">—</div><div class="hsc-lbl">Cobrado</div></div>
+      <div class="hsc a"><div class="hsc-val" id="vd-s4">—</div><div class="hsc-lbl">Pendiente</div></div>
+    </div>
+    <div class="tw">
+      <div class="tw-hdr">
+        <span class="tw-title" id="vd-tabla-title">Todos los viajeros</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="sbox"><span>🔍</span><input placeholder="Buscar..." oninput="filtrarViajeros(this.value)"/></div>
+          <button class="btn-p" onclick="showMAgregarViajero()">+ Agregar viajero</button>
+          <button class="xl" onclick="alert('📥 Exportando...')">📥 Exportar</button>
+        </div>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Nombres</th><th>Apellidos</th><th>N° Documento</th><th>Fecha de nacimiento</th>
+          <th>Venc. documento</th><th>Doc.</th><th>Pagos realizados</th><th>Saldo pendiente</th>
+        </tr></thead>
+        <tbody id="vd-viajeros-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ CONFIGURACIÓN ═══ -->
+  <div class="page" id="page-config">
+
+    <div class="config-card">
+      <div class="config-title">🏟️ Clubes</div>
+      <div style="font-size:13px;color:var(--ink3);margin-bottom:1rem">Gestioná los clubes disponibles en el sistema. Solo los clubes activos aparecen en las listas desplegables.</div>
+      <div id="clubes-list-cfg" style="margin-bottom:1rem"></div>
+      <button class="btn-p" onclick="showMNuevoClub()">+ Agregar club</button>
+    </div>
+
+    <div class="config-card">
+      <div class="config-title">💱 Cotizaciones de referencia</div>
+      <div style="font-size:13px;color:var(--ink3);margin-bottom:1rem">Estas cotizaciones se usan por defecto al cargar gastos. Podés editarlas en cualquier momento.</div>
+      <div class="cat-row"><span class="cat-nombre">🇧🇷 Real brasileño (BRL)</span><input class="cat-input" type="number" id="cot-brl" value="5.20" step="0.01"/><span class="cat-mon">BRL por USD</span></div>
+      <div class="cat-row"><span class="cat-nombre">🇺🇾 Peso uruguayo (UYU)</span><input class="cat-input" type="number" id="cot-uyu" value="39.50" step="0.01"/><span class="cat-mon">UYU por USD</span></div>
+      <div class="cat-row"><span class="cat-nombre">🇦🇷 Peso argentino (ARS)</span><input class="cat-input" type="number" id="cot-ars" value="1050" step="1"/><span class="cat-mon">ARS por USD</span></div>
+      <button class="btn-p" style="margin-top:1rem" onclick="guardarCotizaciones()">Guardar cotizaciones</button>
+    </div>
+    <div class="config-card">
+      <div class="config-title">📱 WhatsApp del admin</div>
+      <div class="mf"><label>Número para recibir notificaciones</label><input type="tel" id="cfg-wa" value="+59897223284" placeholder="+598..."/></div>
+      <button class="btn-p" onclick="alert('✓ Guardado')">Guardar</button>
+    </div>
+  </div>
+
+</div><!-- /mw -->
+
+<!-- MODAL CLUB -->
+<div class="mo" id="mo-club"><div class="md" style="max-width:400px">
+  <div class="md-hdr">
+    <span class="md-title" id="mc-title">Agregar club</span>
+    <button class="md-x" onclick="closeMD('mo-club')">✕</button>
+  </div>
+  <div class="md-body">
+    <div class="mf"><label>Nombre del club</label><input type="text" id="mc-nombre" placeholder="Ej: Tenis Pinar"/></div>
+    <div class="mf" style="margin-top:.75rem">
+      <label>Estado</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px">
+          <input type="radio" name="mc-estado" value="activo" checked/> Activo
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px">
+          <input type="radio" name="mc-estado" value="inactivo"/> Inactivo
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="md-foot" style="display:flex;gap:8px">
+    <button id="mc-btn-del" onclick="eliminarClub()" style="display:none;padding:9px 14px;border:none;border-radius:var(--r);background:#EF4444;color:#fff;font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer">Eliminar</button>
+    <button class="btn-o" onclick="closeMD('mo-club')">Cancelar</button>
+    <button class="btn-p" id="mc-btn" onclick="guardarClub()">Agregar club</button>
+  </div>
+</div></div>
+
+<!-- MODAL DOC/COMP -->
+<!-- MODAL VERIFICAR DOCUMENTO -->
+<!-- MODAL VER COMPROBANTE -->
+<div class="mo" id="mo-comp"><div class="md" style="max-width:400px">
+  <div class="md-hdr">
+    <span class="md-title">Comprobante de pago</span>
+    <button class="md-x" onclick="closeMD('mo-comp')">✕</button>
+  </div>
+  <div class="md-body">
+    <div style="background:var(--bg);border-radius:var(--r);padding:1.5rem;text-align:center;margin-bottom:1rem">
+      <div style="font-size:40px;margin-bottom:8px">🧾</div>
+      <div style="font-size:12px;color:var(--ink3)">(En produccion muestra la imagen real)</div>
+    </div>
+    <div class="info-row"><span class="ik">Responsable</span><span class="iv" id="comp-resp">—</span></div>
+    <div class="info-row"><span class="ik">Fecha de subida</span><span class="iv" id="comp-fecha">—</span></div>
+  </div>
+  <div class="md-foot">
+    <button class="btn-o" onclick="closeMD('mo-comp')">Cerrar</button>
+  </div>
+</div></div>
+
+<div class="mo" id="mo-doc"><div class="md doc-confirm-modal"><div class="md-hdr"><span class="md-title" id="md-doc-title">🔍 Verificar documento</span><button class="md-x" onclick="closeMD('mo-doc')">✕</button></div><div class="md-body">
+
+  <!-- Estado actual -->
+  <div class="doc-status-row pendiente" id="dc-status-row">
+    <span style="font-size:18px" id="dc-status-ico">⏳</span>
+    <span class="doc-status-lbl" id="dc-status-lbl">Pendiente de confirmación</span>
+  </div>
+
+  <!-- Imagen + datos en paralelo -->
+  <div class="doc-split">
+    <!-- Imagen del documento -->
+    <div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Documento subido</div>
+      <div class="doc-img-box" id="dc-img-box">
+        <div class="doc-img-placeholder" id="dc-img-placeholder">
+          <div class="ico">🪪</div>
+          <p>Imagen del documento<br>subido por el responsable</p>
+          <p style="margin-top:8px;font-size:10px;opacity:.6">(en producción se muestra<br>la foto real desde Firebase)</p>
+        </div>
+        <img id="dc-img-real" src="" alt="Documento" style="display:none;width:100%;border-radius:var(--r)"/>
+      </div>
+      <button onclick="toggleZoom()" style="margin-top:8px;width:100%;padding:7px;border:1.5px solid var(--line2);border-radius:var(--r);background:var(--white);font-family:var(--fb);font-size:12px;color:var(--ink2);cursor:pointer" id="zoom-btn">🔍 Ampliar imagen</button>
+    </div>
+
+    <!-- Datos editables -->
+    <div>
+      <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Datos — editá si hay errores</div>
+      <div class="doc-data-box">
+        <div class="doc-field">
+          <div class="doc-field-lbl">Nombre completo</div>
+          <input id="dc-nombre" type="text" style="width:100%;border:none;background:transparent;font-family:var(--fb);font-size:14px;font-weight:600;color:var(--ink);outline:none;border-bottom:1.5px solid var(--line2);padding:2px 0" placeholder="Nombre completo"/>
+        </div>
+        <div class="doc-field">
+          <div class="doc-field-lbl">N° de documento</div>
+          <input id="dc-doc" type="text" style="width:100%;border:none;background:transparent;font-family:var(--fb);font-size:14px;font-weight:600;color:var(--ink);outline:none;border-bottom:1.5px solid var(--line2);padding:2px 0" placeholder="4.000.000-0"/>
+        </div>
+        <div class="doc-field">
+          <div class="doc-field-lbl">Fecha de nacimiento</div>
+          <input id="dc-nac" type="date" style="width:100%;border:none;background:transparent;font-family:var(--fb);font-size:13px;font-weight:600;color:var(--ink);outline:none;border-bottom:1.5px solid var(--line2);padding:2px 0"/>
+        </div>
+        <div class="doc-field">
+          <div class="doc-field-lbl">Vencimiento del documento</div>
+          <input id="dc-venc" type="date" style="width:100%;border:none;background:transparent;font-family:var(--fb);font-size:13px;font-weight:600;color:var(--ink);outline:none;border-bottom:1.5px solid var(--line2);padding:2px 0"/>
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--ink3);margin-top:8px;display:flex;align-items:center;gap:5px">
+        <span>✎</span> Podés editar cualquier campo antes de confirmar
+      </div>
+    </div>
+  </div>
+
+</div><textarea id="dc-corr" style="display:none"></textarea><div class="md-foot" id="dc-foot">
+  <button class="btn-o" onclick="closeMD('mo-doc')">Cerrar</button>
+  <button class="btn-p g" onclick="confirmarDoc()">✓ Confirmar datos</button>
+</div></div></div>
+
+<!-- MODAL PAGO MANUAL -->
+<div class="mo" id="mo-pm"><div class="md" style="max-width:420px">
+  <div class="md-hdr"><span class="md-title">Registrar pago manual</span><button class="md-x" onclick="closeMD('mo-pm')">&#x2715;</button></div>
+  <div class="md-body">
+    <div class="m2">
+      <div class="mf"><label>Monto</label><input type="number" id="pm-monto" placeholder="0" step="0.01"/></div>
+      <div class="mf"><label>Moneda</label><select id="pm-mon"><option value="USD">USD</option><option value="UYU">UYU</option></select></div>
+    </div>
+    <div class="mf" style="margin-top:.75rem"><label>Fecha</label><input type="date" id="pm-fecha"/></div>
+    <div class="mf" style="margin-top:.75rem"><label>Medio de pago</label>
+      <select id="pm-medio"><option>Transferencia</option><option>Efectivo</option><option>Otro</option></select>
+    </div>
+    <div class="mf" style="margin-top:.75rem"><label>Nota (opcional)</label><input type="text" id="pm-nota" placeholder="Ej: Transferencia banco..."/></div>
+  </div>
+  <div class="md-foot" style="display:flex;gap:8px">
+    <button class="btn-o" onclick="closeMD('mo-pm')">Cancelar</button>
+    <button class="btn-p" onclick="guardarPagoManual()">Registrar pago</button>
+  </div>
+</div></div>
+
+<!-- MODAL NUEVO VIAJE -->
+<div class="mo" id="mo-viaje"><div class="md"><div class="md-hdr"><span class="md-title">Crear viaje</span><button class="md-x" onclick="closeMD('mo-viaje')">✕</button></div><div class="md-body">
+  <div class="mf"><label>Club</label><select id="nv-club"><option>Tenis Pinar</option><option>Poco Sitio</option><option>Exploradores de Artigas</option><option>Old Christian's</option><option>Escuelita Pequeños Gigantes</option><option>Otro...</option></select></div>
+  <div class="mf"><label>Destino</label><input type="text" id="nv-dest" placeholder="Ej: Rosario, Porto Alegre..."/></div>
+  <div class="m2"><div class="mf"><label>Fecha salida</label><input type="date" id="nv-fecha"/></div><div class="mf"><label>Fecha regreso</label><input type="date"/></div></div>
+  <div class="m2"><div class="mf"><label>Precio General (USD)</label><input type="number" id="nv-general" placeholder="450"/></div><div class="mf"><label>Menor 2 anos (USD)</label><input type="number" id="nv-menor2" placeholder="80"/></div></div>
+</div><div class="md-foot"><button class="btn-o" onclick="closeMD('mo-viaje')">Cancelar</button><div style="display:flex;gap:8px;margin-top:4px">
+    <button id="nv-btn-del" onclick="" style="display:none;padding:10px 16px;border:none;border-radius:var(--r);background:#EF4444;color:#fff;font-family:var(--fb);font-size:14px;font-weight:700;cursor:pointer">Eliminar viaje</button>
+    <button id="nv-btn" class="btn-p" style="flex:1" onclick="guardarNuevoViaje(null)">Crear viaje</button>
+  </div></div></div></div>
+
+<!-- MODAL SUBIR DOC EXTERNO -->
+<div class="mo" id="mo-doc-externo"><div class="md"><div class="md-hdr"><span class="md-title">📎 Subir documento</span><button class="md-x" onclick="closeMD('mo-doc-externo')">✕</button></div>
+<div class="md-body">
+  <div style="font-size:13px;color:var(--ink3);margin-bottom:1rem">Este viajero indicó que el documento fue enviado por otro medio. Subilo acá para que quede registrado en la plataforma.</div>
+  <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px">Viajero</div>
+  <div style="font-size:14px;font-weight:600;color:var(--ink);margin-bottom:1rem" id="doc-ext-nombre">—</div>
+  <div class="mf">
+    <label>Documento (foto, escaneo o PDF)</label>
+    <label style="display:flex;align-items:center;justify-content:center;gap:10px;padding:1.25rem;border:2px dashed var(--line2);border-radius:var(--r);cursor:pointer;font-size:14px;color:var(--ink2);transition:all .2s;position:relative" id="doc-ext-zone">
+      <input type="file" accept="image/*,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" onchange="onDocExterno(this)"/>
+      <span style="font-size:22px">📄</span>
+      <span id="doc-ext-txt">Seleccionar archivo</span>
+    </label>
+    <div style="display:none;margin-top:8px;height:7px;background:var(--line);border-radius:20px;overflow:hidden" id="doc-ext-prog-wrap">
+      <div style="height:100%;background:var(--gg);border-radius:20px;width:0%;transition:width .25s" id="doc-ext-prog-bar"></div>
+    </div>
+    <div style="display:none;margin-top:6px;font-size:12px;font-weight:600;color:var(--green)" id="doc-ext-ok">✓ Archivo listo para subir</div>
+  </div>
+  <div class="mf">
+    <label>Datos del documento</label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="mf" style="margin-bottom:0"><label>N° de documento</label><input type="text" id="doc-ext-num" placeholder="4.000.000-0"/></div>
+      <div class="mf" style="margin-bottom:0"><label>Fecha de nacimiento</label><input type="date" id="doc-ext-nac"/></div>
+      <div class="mf" style="margin-bottom:0;grid-column:1/-1"><label>Fecha de vencimiento</label><input type="date" id="doc-ext-venc"/></div>
+    </div>
+  </div>
+</div>
+<div class="md-foot">
+  <button class="btn-o" onclick="closeMD('mo-doc-externo')">Cancelar</button>
+  <button class="btn-p" onclick="subirDocExterno()">Guardar documento</button>
+</div></div></div>
+
+<!-- MODAL EDITAR VIAJERO -->
+<div class="mo" id="mo-ev"><div class="md"><div class="md-hdr"><span class="md-title">Editar viajero</span><button class="md-x" onclick="closeMD('mo-ev')">✕</button></div><div class="md-body">
+  <div class="m2"><div class="mf"><label>Nombres</label><input type="text" id="ev-n"/></div><div class="mf"><label>Apellidos</label><input type="text" id="ev-a"/></div></div>
+  <div class="m2"><div class="mf"><label>N° documento</label><input type="text" id="ev-d"/></div><div class="mf"><label>Categoría</label><select id="ev-cat"><option value="450">General — USD 450</option><option value="80">Menor 2 años — USD 80</option><option value="0">Libre — USD 0</option><option value="m">Manual...</option></select></div></div>
+  <div class="m2"><div class="mf"><label>Fecha de nacimiento</label><input type="date" id="ev-nb"/></div><div class="mf"><label>Vencimiento documento</label><input type="date" id="ev-vn"/></div></div>
+</div><div class="md-foot"><button class="btn-o" onclick="closeMD('mo-ev')">Cancelar</button><button class="btn-p" onclick="guardarV()">Guardar cambios</button></div></div></div>
+
+<!-- MODAL MOVER MONTO -->
+<div class="mo" id="mo-mv"><div class="md"><div class="md-hdr"><span class="md-title">Mover crédito de pago</span><button class="md-x" onclick="closeMD('mo-mv')">✕</button></div><div class="md-body">
+  <div style="font-size:13px;color:var(--ink3);margin-bottom:1rem">El crédito se mueve dentro del mismo club. Para ceder a alguien externo, seleccioná <strong>Otro</strong>.</div>
+
+  <div class="mf">
+    <label>Desde (pasajero con crédito)</label>
+    <div style="font-size:14px;font-weight:600;color:var(--ink);padding:8px 0" id="mv-desde-lbl">—</div>
+  </div>
+
+  <div class="mf"><label>Monto a mover (USD)</label><input type="text" id="mv-m" placeholder="Ej: 200"/></div>
+
+  <div class="mf">
+    <label>Hacia (pasajero del mismo club)</label>
+    <select id="mv-hacia-sel" onchange="onMvHaciaChange()" style="width:100%;padding:9px 11px;border:1.5px solid var(--line2);border-radius:var(--r);font-family:var(--fb);font-size:14px;outline:none">
+      <option value="">Seleccioná un pasajero...</option>
+    </select>
+  </div>
+
+  <!-- Nuevo registro (aparece solo si elige Otro) -->
+  <div id="mv-otro-wrap" style="display:none;padding:12px;background:var(--bg);border-radius:var(--r);margin-top:-4px;margin-bottom:.9rem;border:1.5px solid var(--line2)">
+    <div style="font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Nuevo pasajero</div>
+    <div class="m2">
+      <div class="mf"><label>Nombres</label><input type="text" id="mv-otro-n" placeholder="Nombres"/></div>
+      <div class="mf"><label>Apellidos</label><input type="text" id="mv-otro-a" placeholder="Apellidos"/></div>
+    </div>
+    <div class="m2">
+      <div class="mf"><label>Teléfono</label><input type="tel" id="mv-otro-tel" placeholder="099 xxx xxx"/></div>
+      <div class="mf"><label>N° documento</label><input type="text" id="mv-otro-doc" placeholder="4.000.000-0"/></div>
+    </div>
+    <div style="font-size:11px;color:var(--ink3);margin-top:4px">Esta persona quedará registrada como viajero del club.</div>
+  </div>
+
+  <div class="mf"><label>Motivo</label><input type="text" id="mv-mot" placeholder="Ej: Cancela y cede lugar, pago por familiar..."/></div>
+</div><div class="md-foot"><button class="btn-o" onclick="closeMD('mo-mv')">Cancelar</button><button class="btn-p b" onclick="confirmarMover()">Confirmar transferencia</button></div></div></div>
+
+<!-- MODAL AGREGAR VIAJERO -->
+<div class="mo" id="mo-agregar-viajero"><div class="md" style="max-width:560px">
+  <div class="md-hdr">
+    <span class="md-title" id="mav-title">Agregar viajero</span>
+    <button class="md-x" onclick="closeMD('mo-agregar-viajero')">✕</button>
+  </div>
+  <div class="md-body">
+
+    <!-- Tarifa — primero para que condicione el resto -->
+    <div class="mf">
+      <label>Tarifa</label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:2px" id="mav-tarifa-grid">
+        <label style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:2px solid var(--line2);border-radius:var(--r);cursor:pointer;text-align:center;transition:all .15s;font-size:0" id="mav-t-general">
+          <input type="radio" name="mav-tarifa" value="general" onchange="onTarifaChange()" style="position:absolute;opacity:0" checked/>
+          <span style="font-size:18px">💼</span>
+          <span style="font-size:12px;font-weight:600;color:var(--ink)">General</span>
+          <span style="font-size:11px;color:var(--ink3)" id="mav-precio-general">USD —</span>
+        </label>
+        <label style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:2px solid var(--line2);border-radius:var(--r);cursor:pointer;text-align:center;transition:all .15s;font-size:0" id="mav-t-menor2">
+          <input type="radio" name="mav-tarifa" value="menor2" onchange="onTarifaChange()" style="position:absolute;opacity:0"/>
+          <span style="font-size:18px">👶</span>
+          <span style="font-size:12px;font-weight:600;color:var(--ink)">Menor 2 años</span>
+          <span style="font-size:11px;color:var(--ink3)" id="mav-precio-menor2">USD —</span>
+        </label>
+        <label style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;border:2px solid var(--line2);border-radius:var(--r);cursor:pointer;text-align:center;transition:all .15s;font-size:0" id="mav-t-libre">
+          <input type="radio" name="mav-tarifa" value="libre" onchange="onTarifaChange()" style="position:absolute;opacity:0"/>
+          <span style="font-size:18px">🎟️</span>
+          <span style="font-size:12px;font-weight:600;color:var(--ink)">Libre</span>
+          <span style="font-size:11px;color:var(--green);font-weight:700">USD 0</span>
+        </label>
+      </div>
+    </div>
+
+
+
+    <!-- Datos del viajero -->
+    <div class="m2">
+      <div class="mf"><label>Nombres <span style="color:#2BBFCC">*</span></label><input type="text" id="mav-n" placeholder="Nombres"/></div>
+      <div class="mf"><label>Apellidos <span style="color:#2BBFCC">*</span></label><input type="text" id="mav-a" placeholder="Apellidos"/></div>
+    </div>
+    <div class="m2">
+      <div class="mf"><label>N° de documento</label><input type="text" id="mav-doc" placeholder="4.000.000-0"/></div>
+      <div class="mf"><label>Fecha de nacimiento</label><input type="date" id="mav-nac"/></div>
+    </div>
+    <div class="mf"><label>Vencimiento del documento</label><input type="date" id="mav-venc"/></div>
+
+    <!-- Documento de identidad -->
+    <div class="mf">
+      <label>Documento de identidad <span style="font-size:10px;color:var(--ink3);text-transform:none;font-weight:400">(foto o PDF)</span></label>
+      <label style="display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;border:2px dashed var(--line2);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--ink2);position:relative;transition:all .2s" id="mav-doc-zone">
+        <input type="file" accept="image/*,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" onchange="onMavDocFile(this)"/>
+        <span style="font-size:18px">📄</span>
+        <span id="mav-doc-txt">Seleccionar documento</span>
+      </label>
+      <div style="display:none;height:6px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:6px" id="mav-doc-prog-wrap">
+        <div style="height:100%;background:var(--gg);border-radius:20px;width:0%;transition:width .2s" id="mav-doc-prog-bar"></div>
+      </div>
+      <div style="display:none;margin-top:5px;font-size:12px;color:var(--green);font-weight:600" id="mav-doc-ok">✓ Documento listo</div>
+    </div>
+
+    <!-- Comprobante — se oculta si tarifa es Libre -->
+    <div id="mav-comp-wrap">
+      <div class="mf">
+        <label>Comprobante de pago <span style="font-size:10px;color:var(--ink3);text-transform:none;font-weight:400">(opcional si paga después)</span></label>
+        <label style="display:flex;align-items:center;justify-content:center;gap:9px;padding:12px;border:2px dashed var(--line2);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--ink2);position:relative;transition:all .2s" id="mav-comp-zone">
+          <input type="file" accept="image/*,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" onchange="onMavCompFile(this)"/>
+          <span style="font-size:18px">🧾</span>
+          <span id="mav-comp-txt">Seleccionar comprobante</span>
+        </label>
+        <div style="display:none;height:6px;background:var(--line);border-radius:20px;overflow:hidden;margin-top:6px" id="mav-comp-prog-wrap">
+          <div style="height:100%;background:var(--gg);border-radius:20px;width:0%;transition:width .2s" id="mav-comp-prog-bar"></div>
+        </div>
+        <div style="display:none;margin-top:5px;font-size:12px;color:var(--green);font-weight:600" id="mav-comp-ok">✓ Comprobante listo</div>
+      </div>
+      <div class="m2">
+        <div class="mf"><label>Monto abonado</label><input type="number" id="mav-monto" placeholder="0"/></div>
+        <div class="mf"><label>Moneda</label><select id="mav-mon"><option value="USD">USD</option><option value="BRL">BRL</option><option value="UYU">UYU</option><option value="ARS">ARS</option></select></div>
+      </div>
+    </div>
+
+    <!-- Nota libre -->
+    <div class="mf"><label>Nota interna <span style="font-size:10px;color:var(--ink3);text-transform:none;font-weight:400">(opcional)</span></label>
+      <input type="text" id="mav-nota" placeholder="Ej: Viaja con su madre, tiene descuento especial..."/>
+    </div>
+
+  </div>
+  <div class="md-foot">
+    <button class="btn-o" onclick="closeMD('mo-agregar-viajero')">Cancelar</button>
+    <button class="btn-p" onclick="guardarNuevoViajero()">Agregar viajero</button>
+  </div>
+</div></div>
+
+<!-- MODAL AGREGAR GASTO -->
+<div class="mo" id="mo-gasto"><div class="md" style="max-width:520px"><div class="md-hdr"><span class="md-title" id="mg-title">Agregar gasto</span><button class="md-x" onclick="closeMD('mo-gasto')">✕</button></div><div class="md-body">
+  <input type="hidden" id="ng-viaje"/>
+  <div class="mf"><label>Descripción</label><input type="text" id="ng-desc" placeholder="Ej: Micro contratado, Hotel, Comidas..."/></div>
+  <div class="m3">
+    <div class="mf"><label>Monto</label><input type="number" id="ng-monto" placeholder="800" oninput="calcCotizacion()"/></div>
+    <div class="mf"><label>Moneda</label><select id="ng-mon" onchange="onMonedaChange()"><option value="USD">🇺🇸 USD</option><option value="BRL">🇧🇷 BRL</option><option value="UYU">🇺🇾 UYU</option><option value="ARS">🇦🇷 ARS</option></select></div>
+    <div class="mf"><label>Cotización</label><input type="number" id="ng-cot" placeholder="1.00" step="0.01" oninput="calcCotizacion()"/></div>
+  </div>
+  <div class="cot-box show" id="cot-resultado">💵 Equivalente: USD <span id="cot-usd">—</span></div>
+  <div class="m2">
+    <div class="mf"><label>Categoría</label><select id="ng-cat"><option>Transporte</option><option>Alojamiento</option><option>Comidas</option><option>Entradas / Actividades</option><option>Seguros</option><option>Administrativo</option><option>Otro</option></select></div>
+    <div class="mf"><label>Fecha</label><input type="date" id="ng-fecha"/></div>
+  </div>
+  <div class="mf"><label>Comprobante <span style="font-size:10px;color:var(--ink3);text-transform:none">(opcional)</span></label>
+    <label style="display:flex;align-items:center;gap:8px;padding:10px;border:2px dashed var(--line2);border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--ink2);position:relative">
+      <input type="file" accept="image/*,.pdf" style="position:absolute;width:1px;height:1px;opacity:0" onchange="onGFile(this)"/>
+      <span>📎</span><span id="ng-ftxt">Adjuntar comprobante</span>
+    </label>
+  </div>
+  <div class="mf"><label>Nota interna</label><input type="text" id="ng-nota" placeholder="Opcional"/></div>
+</div><div class="md-foot"><button class="btn-o" onclick="closeMD('mo-gasto')">Cancelar</button><button class="btn-p" id="mg-btn" onclick="agregarGasto()">Agregar gasto</button></div></div></div>
+
+<!-- MODAL PREVISION ITEM -->
+<div class="mo" id="mo-prev"><div class="md"><div class="md-hdr"><span class="md-title">Agregar ítem de previsión</span><button class="md-x" onclick="closeMD('mo-prev')">✕</button></div><div class="md-body">
+  <div class="mf"><label>Descripción</label><input type="text" id="pv-desc" placeholder="Ej: Micro, Hotel, Comidas..."/></div>
+  <div class="m2"><div class="mf"><label>Monto estimado (USD)</label><input type="number" id="pv-monto" placeholder="800"/></div><div class="mf"><label>Categoría</label><select id="pv-cat"><option>Transporte</option><option>Alojamiento</option><option>Comidas</option><option>Entradas / Actividades</option><option>Seguros</option><option>Administrativo</option><option>Otro</option></select></div></div>
+  <div class="mf"><label>Nota</label><input type="text" id="pv-nota" placeholder="Opcional"/></div>
+</div><div class="md-foot"><button class="btn-o" onclick="closeMD('mo-prev')">Cancelar</button><button class="btn-p" onclick="agregarPrevision()">Agregar</button></div></div></div>
+
+<!-- Firebase Compat SDK (no requiere import/module) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+<script src="auth.js"></script>
+<script>
+var CLUBS_DATA    = [];
+var currentDetalle = null;
+var gastosDB      = [];
+var previsionDB   = {};
+var configPrecios = {};
+var cotizaciones  = {BRL:5.2
+var CLUBS_DATA    = [];
+var currentDetalle = null;
+var gastosDB      = [];
+var previsionDB   = {};
+var configPrecios = {};
+var cotizaciones  = {BRL:5.20,UYU:39.50,ARS:1050};
+var gFiltro = '', gEditId = null;
+var COBRADO_TOTAL = 0;
+
+// Funciones Firestore \u2014 usan CLUBS_DATA y otras variables del script
+function _entrarAdmin() {
+  document.getElementById("login-screen").style.display = "none";
+  cargarClubesDesdeFirestore();
+  cargarCotizacionesDesdeFirestore();
+  cargarViajesDesdeFirestore().then(function() {
+    try { renderClubs(); } catch(e) { console.warn(e); }
+    cargarGastosDesdeFirestore();
+    setTimeout(function(){ try { recalcAlertas(); } catch(e){}; }, 200);
+  }).catch(function(e) {
+    console.warn("Firestore no disponible:", e.message);
+    try { renderClubs(); } catch(e2) {}
+    try { renderGastos(); } catch(e2) {}
+    setTimeout(function(){ try { recalcAlertas(); } catch(e2){}; }, 200);
+  });
+}
+
+async function cargarViajesDesdeFirestore() {
+  CLUBS_DATA = [];  // Reset antes de cargar
+  var vSnap = await _db.collection("viajes").get();
+  vSnap.forEach(function(docRef) {
+    var d = docRef.data();
+    CLUBS_DATA.push({
+      id: docRef.id,
+      club:   d.club    || 'Sin nombre',
+      dest:   d.destino || 'Por definir',
+      fecha:  d.fecha_salida ? 'Salida ' + d.fecha_salida : 'Fecha a confirmar',
+      color:  d.color   || 'p',
+      estado: d.estado  || 'activo',
+      precios: d.precios || {general:0, menor2:0, libre:0},
+      insc: 0, viajeros: 0,
+      cobrado: 'USD 0', pendiente: 'USD 0',
+      grupos: []
+    });
+  });
+  // Reconstruir configPrecios
+  CLUBS_DATA.forEach(function(c) {
+    configPrecios[c.id] = {general: c.precios.general, menor2: c.precios.menor2, libre: 0};
+  });
+  var iSnap = await _db.collection("inscripciones").get();
+  var promesas = [];
+  iSnap.forEach(function(idoc) {
+    var d = idoc.data();
+    var club = CLUBS_DATA.find(function(c){ return c.id === d.viajeId; });
+    if (!club) return;
+    promesas.push(
+      idoc.ref.collection("viajeros").get().then(function(vSnap2) {
+        var viajeros = [];
+        vSnap2.forEach(function(v) {
+          var vd = v.data();
+          viajeros.push({
+            id: v.id, n: vd.nombres||"", a: vd.apellidos||"",
+            numDoc: vd.numero_documento||"\u2014", nac: vd.fecha_nacimiento||"\u2014",
+            venc: vd.fecha_vencimiento||"\u2014", pagado:"USD 0", saldo:"USD 0",
+            tarifa: vd.categoria||"general", docConfirmado: vd.doc_confirmado||false,
+            doc_url: vd.doc_url||""
+          });
+        });
+        var grpExiste = club.grupos.find(function(g){ return g.inscripcionId === idoc.id; });
+        if (!grpExiste) {
+          club.grupos.push({ resp: d.responsable, telefono: d.telefono_clean, inscripcionId: idoc.id, viajeros: viajeros });
+        }
+        return idoc.ref.collection("pagos").get();
+      }).then(function(pSnap) {
+        pSnap.forEach(function(p) {
+          var pd = p.data();
+          if (pd.estado === "aprobado") {
+            var grp = club.grupos.find(function(g){ return g.inscripcionId === idoc.id; });
+            if (grp && grp.viajeros.length) {
+              var share = (pd.monto_usd||pd.monto||0) / grp.viajeros.length;
+              grp.viajeros.forEach(function(v) {
+                var cur = parseFloat((v.pagado||"0").replace("USD ",""))||0;
+                v.pagado = "USD " + (cur + share).toFixed(0);
+              });
+              // Guardar pagos en el grupo para el detalle
+              if (!grp.pagos) grp.pagos = [];
+              grp.pagos.push({ monto: pd.monto, moneda: pd.moneda||"USD", monto_usd: pd.monto_usd||pd.monto, estado: "aprobado", fecha: pd.fecha||"" });
+            }
+          }
+        });
+      })
+    );
+  });
+  await Promise.all(promesas);
+  CLUBS_DATA.forEach(function(c) {
+    c.insc = c.grupos.length;
+    c.viajeros = c.grupos.reduce(function(s,g){ return s+g.viajeros.length; },0);
+    // Calcular saldo de cada viajero y totales del club
+    var totalCob = 0; var totalPend = 0;
+    c.grupos.forEach(function(g) {
+      g.viajeros.forEach(function(v) {
+        var precio = v.tarifa==="menor2" ? (c.precios.menor2||0) : v.tarifa==="libre" ? 0 : (c.precios.general||0);
+        var pagado = parseFloat((v.pagado||"0").replace("USD ",""))||0;
+        v.saldo = "USD " + Math.max(0, precio - pagado).toFixed(0);
+        totalCob  += pagado;
+        totalPend += Math.max(0, precio - pagado);
+      });
+    });
+    c.cobrado  = "USD " + totalCob.toFixed(0);
+    c.pendiente= "USD " + totalPend.toFixed(0);
+  });
+}
+
+async function cargarGastosDesdeFirestore() {
+  try {
+    // Verificar que hay usuario autenticado antes de leer
+    var user = _auth.currentUser;
+    if (!user) { console.warn("Gastos: sin usuario autenticado"); return; }
+    var snap = await _db.collection("gastos").get();
+    gastosDB = [];
+    snap.forEach(function(docRef) {
+      var d = docRef.data();
+      gastosDB.push({ id:docRef.id, viaje:d.viajeId, desc:d.desc, monto:d.monto,
+        mon:d.moneda, cot:d.cotizacion||1, montoUSD:d.montoUSD||d.monto, cat:d.categoria, fecha:d.fecha });
+    });
+    var pSnap = await _db.collection("prevision").get();
+    previsionDB = {v1:[],v2:[],v3:[],v4:[],v5:[]};
+    pSnap.forEach(function(docRef) {
+      var d = docRef.data();
+      if (!previsionDB[d.viajeId]) previsionDB[d.viajeId] = [];
+      previsionDB[d.viajeId].push({ id:docRef.id, desc:d.desc, monto:d.monto, cat:d.categoria, nota:d.nota||"" });
+    });
+  } catch(e) {
+    console.warn("Gastos Firestore:", e.message);
+  }
+}
+
+
+
+// -- DATA --
+// -- Estado global de documentos (persiste entre vistas) --
+const docEstados = {}; // key: "viajeId_nombre" -> 'pendiente' | 'confirmado' | 'externo'
+
+function setDocEstado(viajeId, nombre, estado) {
+  const key = viajeId + '_' + nombre.toLowerCase().replace(/\s+/g,'_');
+  docEstados[key] = estado;
+  // Actualizar badge en detalle si est? visible
+  const badge = document.querySelector('.badge-doc-confirm[data-key="'+key+'"]');
+  if (badge) {
+    badge.className = 'badge-doc-confirm ' + estado;
+    badge.textContent = estado === 'confirmado' ? 'OK Confirmado' : estado === 'externo' ? '(externo) Externo' : '(pendiente) Pendiente';
+  }
+}
+function getDocEstado(viajeId, nombre) {
+  const key = viajeId + '_' + nombre.toLowerCase().replace(/\s+/g,'_');
+  return docEstados[key] || 'pendiente';
+}
+
+// CLUBS_DATA se declara e inicializa al inicio del script
+
+var configPrecios = {};
+var cotizaciones = {BRL:5.20,UYU:39.50,ARS:1050};
+
+
+const TITLES={pagos:'Pagos pendientes',inscripciones:'Inscripciones',detalle:'Detalle de inscripci\u00F3n',gastos:'Gastos realizados',prevision:'Previsi\u00F3n de gastos',clubs:'Viajes','viaje-detalle':'Viajeros del viaje',config:'Configuraci\u00F3n'};
+
+// -- NAV --
+function nav(name, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('tb-title').textContent = TITLES[name]||name;
+  const tr = document.getElementById('tb-right');
+  tr.innerHTML = name==='clubs'?'<button class="btn-p" onclick="showMV()">+ Nuevo viaje</button>'
+    :name==='inscripciones'?'<button class="xl" onclick="alert(\'(dl) Exportando...\')">(dl) Exportar</button>'
+    :name==='gastos'?'<button class="btn-p" onclick="showMGasto()">+ Agregar gasto</button>'
+    :name==='prevision'?'<button class="btn-p" onclick="showMPrevision()">+ Agregar \u00EDtem</button>'
+    :'<button class="btn-o" onclick="nav(\'clubs\',document.querySelectorAll(\'.ni\')[4]);showMV()">+ Nuevo viaje</button>';
+  if (name==='clubs') renderClubs();
+  if (name==='pagos') setTimeout(recalcAlertas, 50);
+  if (name==='inscripciones') renderInscFiltros();
+  if (name==='gastos') { renderGastosViajeBtns(); document.getElementById('gastos-sel-screen').style.display='block'; document.getElementById('gastos-content').style.display='none'; }
+  if (name==='prevision') { renderPrevViajeBtns(); document.getElementById('prev-sel-screen').style.display='block'; document.getElementById('prev-content').style.display='none'; }
+  if (name==='config') renderConfigCats();
+  closeSB();
+}
+
+function showDetalle() {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-detalle').classList.add('active');
+  document.getElementById('tb-title').textContent='Detalle de inscripci\u00F3n';
+  // Mantener el item activo del sidebar sin cambiarlo
+  setTimeout(recalcAlertas, 50);
+}
+
+// -- CLUBS Y VIAJES --
+function renderClubs() {
+  var list = document.getElementById('clubs-list');
+  if (!list) return;
+
+  var hoy = new Date();
+  var futuros   = [];
+  var historicos = {};
+
+  var meses = {ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+
+  function parseFecha(c) {
+    var fStr = (c.fecha||'').replace('Salida ','').split(' ');
+    return fStr.length === 3
+      ? new Date(parseInt(fStr[2]), meses[fStr[1].toLowerCase()]||0, parseInt(fStr[0]))
+      : null;
+  }
+
+  CLUBS_DATA.forEach(function(c) {
+    var fViaje = parseFecha(c);
+    if (!fViaje || fViaje >= hoy) {
+      futuros.push(c);
+    } else {
+      var anio = fViaje.getFullYear().toString();
+      if (!historicos[anio]) historicos[anio] = [];
+      historicos[anio].push(c);
+    }
+  });
+
+  // Card colapsada \u2014 igual para todos
+  function cardHTML(c, opacidad) {
+    var subtitulo = (c.dest && c.dest !== 'Por definir')
+      ? c.dest + (c.fecha && c.fecha !== 'Fecha a confirmar' ? ' \u00B7 ' + c.fecha : '')
+      : 'Destino y fecha a confirmar';
+    var estadoLabel = c.estado === 'activo' ? 'Activo' : 'En definici\u00F3n';
+    var estadoColor = c.estado === 'activo'
+      ? 'background:#E8F9F2;color:#1DB87A'
+      : 'background:#FEF6E4;color:#F5A623';
+    return '<div class="club-card" style="' + (opacidad ? 'opacity:.8' : '') + '">'
+      + '<div class="club-card-stripe ' + (c.color||'p') + '"></div>'
+      + '<div class="club-card-top" data-id="' + c.id + '" style="cursor:pointer">'
+      + '<div style="flex:1">'
+      + '<div class="club-name">' + c.club + '</div>'
+      + '<div style="font-size:12px;color:var(--ink3);margin-top:3px">' + subtitulo + '</div>'
+      + '</div>'
+      + '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0" onclick="event.stopPropagation()">'
+      + '<span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;' + estadoColor + '">' + estadoLabel + '</span>'
+      + '<button class="btn-o" style="font-size:11px;padding:5px 9px" onclick="showMV(\'' + c.id + '\')">Editar</button>'
+      + '<span style="font-size:12px;color:var(--ink3)">&#9656; Ver</span>'
+      + '</div>'
+      + '</div>'
+      + '<div class="club-card-body" style="display:none;border-top:1px solid var(--line);padding:1rem 1.25rem">'
+      + '<div class="club-stats">'
+      + '<div class="cstat"><div class="cstat-val">' + (c.insc||0) + '</div><div class="cstat-lbl">Inscripciones</div></div>'
+      + '<div class="cstat"><div class="cstat-val">' + (c.viajeros||0) + '</div><div class="cstat-lbl">Viajeros</div></div>'
+      + '<div class="cstat"><div class="cstat-val">' + (c.cobrado||'USD 0') + '</div><div class="cstat-lbl">Cobrado</div></div>'
+      + '<div class="cstat"><div class="cstat-val">' + (c.pendiente||'USD 0') + '</div><div class="cstat-lbl">Pendiente</div></div>'
+      + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:1rem">'
+      + '<button class="btn-p" style="font-size:12px;padding:7px 14px" onclick="showViajeDetalle(\'' + c.id + '\')">Ver inscripciones</button>'
+      + '<button class="btn-o" style="font-size:12px;padding:7px 14px" onclick="showMV(\'' + c.id + '\')">Editar viaje</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+  }
+
+  var html = '';
+
+  // Viajes futuros / sin fecha
+  if (futuros.length > 0) {
+    html += futuros.map(function(c){ return cardHTML(c, false); }).join('');
+  } else {
+    html += '<div style="text-align:center;padding:3rem;color:var(--ink3)">No hay viajes activos. Cre\u00E1 uno con + Nuevo viaje.</div>';
+  }
+
+  // Viajes hist\u00F3ricos por a\u00F1o descendente
+  var anios = Object.keys(historicos).sort(function(a,b){ return b-a; });
+  anios.forEach(function(anio) {
+    html += '<div style="margin:2rem 0 .75rem;display:flex;align-items:center;gap:12px">'
+      + '<div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)">' + anio + '</div>'
+      + '<div style="flex:1;height:1px;background:var(--line)"></div>'
+      + '</div>';
+    html += historicos[anio].map(function(c){ return cardHTML(c, true); }).join('');
+  });
+
+  list.innerHTML = html;
+
+  // Toggle al clickear la card-top
+  list.querySelectorAll('.club-card-top').forEach(function(el) {
+    el.addEventListener('click', function() {
+      var body = el.closest('.club-card').querySelector('.club-card-body');
+      if (!body) return;
+      var isOpen = body.style.display !== 'none';
+      // Cerrar todos
+      list.querySelectorAll('.club-card-body').forEach(function(b){ b.style.display='none'; });
+      // Abrir el clickeado si estaba cerrado
+      if (!isOpen) body.style.display = 'block';
+    });
+  });
+}
+
+function editPreciosClub(viajeId) {
+  document.getElementById('cfg-viaje-sel').value = viajeId;
+  nav('config', document.querySelectorAll('.ni')[6]);
+}
+
+// -- VIAJE DETALLE --
+function showViajeDetalle(id) {
+  currentViajeId = id; // <- fix: actualizar al abrir viaje
+  mavViajeActual = id;
+  const c = CLUBS_DATA.find(x=>x.id===id); if(!c) return;
+  document.getElementById('vd-club').textContent = c.club;
+  document.getElementById('vd-dest-sub').textContent = c.dest+' \u00B7 '+c.fecha;
+  document.getElementById('vd-s1').textContent = c.insc;
+  document.getElementById('vd-s2').textContent = c.viajeros;
+  document.getElementById('vd-s3').textContent = c.cobrado;
+  document.getElementById('vd-s4').textContent = c.pendiente;
+  document.getElementById('vd-tabla-title').textContent = 'Viajeros \u2014 '+c.club;
+
+  const tbody = document.getElementById('vd-viajeros-body');
+  if (!c.grupos.length) {
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--ink3)">No hay viajeros inscriptos a\u00FAn.</td></tr>';
+  } else {
+    let rows='';
+    c.grupos.forEach((g,gi) => {
+      if (gi>0) rows+=`<tr class="tr-group-sep"><td colspan="8" style="font-size:11px;font-weight:700;color:var(--ink3);padding:6px 13px;letter-spacing:.05em;text-transform:uppercase">Grupo: ${g.resp}</td></tr>`;
+      else rows+=`<tr style="background:var(--bg)"><td colspan="8" style="font-size:11px;font-weight:700;color:var(--ink3);padding:6px 13px;letter-spacing:.05em;text-transform:uppercase;border-top:1px solid var(--line)">Grupo: ${g.resp}</td></tr>`;
+      g.viajeros.forEach(v => {
+        const saldoColor = v.saldo==='USD 0'?'color:var(--green)':'color:var(--amber)';
+        const docSt = v.venc==='\u2014'
+          ? '<span class="badge-doc-confirm sin-doc">(externo) Externo</span>'
+          : (v.docConfirmado
+            ? '<span class="badge-doc-confirm confirmado">OK Confirmado</span>'
+            : '<span class="badge-doc-confirm pendiente">(pendiente) Pendiente</span>');
+        rows+=`<tr onclick="abrirPerfilViajero('${v.n} ${v.a}','${c.id}')" style="cursor:pointer">
+          <td><strong>${v.n}</strong></td>
+          <td>${v.a}</td>
+          <td style="font-size:12px;color:var(--ink2)">${v.numDoc||'\u2014'}</td>
+          <td>${v.nac}</td>
+          <td>${v.venc}</td>
+          <td>${docSt}</td>
+          <td style="color:var(--green);font-weight:600">${v.pagado}</td>
+          <td style="${saldoColor};font-weight:600">${v.saldo}</td>
+        </tr>`;
+      });
+    });
+    tbody.innerHTML=rows;
+  }
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-viaje-detalle').classList.add('active');
+  document.getElementById('tb-title').textContent='Viajeros \u2014 '+c.club;
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  var niClubs = Array.from(document.querySelectorAll('.ni')).find(function(n){ return n.getAttribute('onclick') && n.getAttribute('onclick').includes("'clubs'"); }); if (niClubs) niClubs.classList.add('active');
+  document.getElementById('tb-right').innerHTML='<button class="xl" onclick="alert(\'(dl) Exportando...\')">(dl) Exportar</button>';
+}
+
+// -- GASTOS --
+function calcUSD(monto, mon, cot) {
+  if (mon==='USD') return monto;
+  const c = cot || cotizaciones[mon] || 1;
+  return monto / c;
+}
+function onMonedaChange() {
+  const mon = document.getElementById('ng-mon').value;
+  if (mon==='USD') { document.getElementById('ng-cot').value='1'; }
+  else { document.getElementById('ng-cot').value=cotizaciones[mon]||''; }
+  calcCotizacion();
+}
+function calcCotizacion() {
+  const monto = parseFloat(document.getElementById('ng-monto').value)||0;
+  const mon   = document.getElementById('ng-mon').value;
+  const cot   = parseFloat(document.getElementById('ng-cot').value)||1;
+  const usd   = mon==='USD' ? monto : monto/cot;
+  const box   = document.getElementById('cot-resultado');
+  const span  = document.getElementById('cot-usd');
+  if (monto>0 && mon!=='USD') { box.classList.add('show'); span.textContent=usd.toFixed(2); }
+  else box.classList.remove('show');
+}
+function renderGastos() {
+  let rows = gastosDB.filter(g=>!gFiltro||g.viaje===gFiltro);
+  const totalUSD = rows.reduce((s,g)=>s+(g.montoUSD||0),0);
+  const ganancia = COBRADO_TOTAL - totalUSD;
+  document.getElementById('gs-cobrado').textContent='USD '+COBRADO_TOTAL.toLocaleString('es-UY');
+  document.getElementById('gs-gasto').textContent='USD '+totalUSD.toFixed(2);
+  document.getElementById('gs-gan').textContent=(ganancia>=0?'USD ':'-USD ')+Math.abs(ganancia).toFixed(2);
+  document.getElementById('gs-gan').closest('.ghstat').className='ghstat '+(ganancia>=0?'ganancia':'gastos');
+  const list=document.getElementById('g-list');
+  if (!rows.length){list.innerHTML='<div style="text-align:center;padding:2rem;color:var(--ink3)">Sin gastos. Agreg\u00E1 el primero.</div>';return;}
+  list.innerHTML=rows.map(g=>`
+    <div class="gasto-row" id="gr-${g.id}">
+      <div style="flex:1"><div class="gasto-nombre">${g.desc}</div><div class="gasto-det">${g.cat}${g.fecha?' \u00B7 '+g.fecha:''}</div></div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="gasto-monto">USD ${(g.montoUSD||0).toFixed(2)}</div>
+        ${g.mon!=='USD'?`<div class="gasto-mon-orig">${g.mon} ${g.monto.toLocaleString('es-UY')} (cot: ${g.cot})</div>`:''}
+      </div>
+      ${g.compUrl?`<button class="gbtn" onclick="window.open('${g.compUrl}','_blank')" title="Ver comprobante">\uD83D\uDDCE Ver</button>`:''}
+      <button class="gbtn" onclick="editGasto('${g.id}')" title="Editar">(edit)</button>
+      <button class="gbtn" onclick="delGasto('${g.id}')" title="Eliminar">X</button>
+    </div>`).join('');
+}
+function filtrarGastos(viajeId){gFiltro=viajeId||gFiltro;renderGastos();}
+function showMGasto(editId=null){
+  gEditId=editId;
+  document.getElementById('mg-title').textContent=editId?'Editar gasto':'Agregar gasto';
+  document.getElementById('mg-btn').textContent=editId?'Guardar cambios':'Agregar gasto';
+  document.getElementById('mg-btn').onclick=agregarGasto;
+  if (!editId){['ng-desc','ng-nota'].forEach(id=>document.getElementById(id).value='');document.getElementById('ng-monto').value='';document.getElementById('ng-mon').value='USD';document.getElementById('ng-cot').value='1';document.getElementById('ng-fecha').value=new Date().toISOString().slice(0,10);document.getElementById('ng-ftxt').textContent='Adjuntar comprobante';}
+  document.getElementById('mo-gasto').classList.add('show');
+  calcCotizacion();
+}
+function editGasto(id){
+  const g=gastosDB.find(x=>x.id===id); if(!g) return;
+  document.getElementById('ng-viaje').value=g.viaje;
+  document.getElementById('ng-desc').value=g.desc;
+  document.getElementById('ng-monto').value=g.monto;
+  document.getElementById('ng-mon').value=g.mon;
+  document.getElementById('ng-cot').value=g.cot;
+  document.getElementById('ng-cat').value=g.cat;
+  document.getElementById('ng-fecha').value=g.fecha;
+  showMGasto(id);
+}
+function agregarGasto(){
+  const desc=document.getElementById('ng-desc').value.trim();
+  const monto=parseFloat(document.getElementById('ng-monto').value);
+  const mon=document.getElementById('ng-mon').value;
+  const cot=parseFloat(document.getElementById('ng-cot').value)||1;
+  if(!desc||!monto){alert('Descripci\u00F3n y monto son obligatorios.');return;}
+  const montoUSD = mon==='USD'?monto:monto/cot;
+  var compUrl = window._ngCompUrl || ''; window._ngCompUrl = '';
+  var gatoData = {viajeId: gFiltro || document.getElementById('ng-viaje').value || 'v1', desc:desc, monto:monto, moneda:mon, cotizacion:cot, montoUSD:montoUSD, categoria:document.getElementById('ng-cat').value, fecha:document.getElementById('ng-fecha').value, compUrl:compUrl};
+  if(gEditId) {
+    var g=gastosDB.find(x=>x.id===gEditId);
+    if(g) Object.assign(g,{desc,monto,mon,cot,montoUSD,cat:gatoData.categoria,fecha:gatoData.fecha,viaje:gatoData.viajeId});
+    _db.collection('gastos').doc(String(gEditId)).set(gatoData).catch(function(e){ console.warn('Firestore gasto edit:', e.message); });
+  } else {
+    var localId = Date.now();
+    gastosDB.push({id:localId, viaje:gatoData.viajeId, desc:desc, monto:monto, mon:mon, cot:cot, montoUSD:montoUSD, cat:gatoData.categoria, fecha:gatoData.fecha, compUrl:compUrl});
+    _db.collection('gastos').add(gatoData).then(function(ref){ var g=gastosDB.find(x=>x.id===localId); if(g) g.id=ref.id; }).catch(function(e){ console.warn('Firestore gasto add:', e.message); });
+  }
+  closeMD('mo-gasto'); renderGastos();
+}
+function delGasto(id){
+  if(!confirm('\u00BFEliminar este gasto?')) return;
+  _db.collection('gastos').doc(String(id)).delete().catch(function(e){ console.warn('Firestore del gasto:', e.message); });
+  gastosDB = gastosDB.filter(function(g){ return g.id !== id; });
+  renderGastos();
+}
+function onGFile(inp) {
+  if (!inp.files[0]) return;
+  var f = inp.files[0];
+  document.getElementById('ng-ftxt').textContent = f.name;
+  if (typeof _storage !== 'undefined') {
+    _storage.ref('gastos/'+Date.now()+'_'+f.name).put(f).then(function(snap) {
+      snap.ref.getDownloadURL().then(function(url) { window._ngCompUrl = url; });
+    }).catch(function(e){ console.warn('Storage gasto comp:', e.message); });
+  } else {
+    window._ngCompUrl = 'demo-' + f.name;
+  }
+}
+
+// -- PREVISI?N --
+function renderPrevision(){
+  var viaje = window.pvViajeActual || '';
+  const items=previsionDB[viaje]||[];
+  const total=items.reduce((s,i)=>s+i.monto,0);
+  const gan=COBRADO_TOTAL-total;
+  document.getElementById('pv-cobrado').textContent='USD '+COBRADO_TOTAL.toLocaleString('es-UY');
+  document.getElementById('pv-prev').textContent='USD '+total.toLocaleString('es-UY');
+  document.getElementById('pv-gan').textContent=(gan>=0?'USD ':'-USD ')+Math.abs(gan).toLocaleString('es-UY');
+  const list=document.getElementById('pv-list');
+  if(!items.length){list.innerHTML='<div style="text-align:center;padding:2rem;color:var(--ink3)">Sin \u00EDtems de previsi\u00F3n.</div>';return;}
+  list.innerHTML=items.map(i=>`
+    <div class="prev-row" id="pv-${i.id}">
+      <div class="prev-nombre">${i.desc}<div style="font-size:11px;color:var(--ink3)">${i.cat}${i.nota?' \u00B7 '+i.nota:''}</div></div>
+      <div class="prev-monto">USD ${i.monto.toLocaleString('es-UY')}</div>
+      <button class="gbtn" onclick="delPrevision('${viaje}','${i.id}')" title="Eliminar">X</button>
+    </div>`).join('');
+}
+function showMPrevision(){['pv-desc','pv-nota'].forEach(id=>document.getElementById(id).value='');document.getElementById('pv-monto').value='';document.getElementById('mo-prev').classList.add('show');}
+function agregarPrevision(){
+  const desc=document.getElementById('pv-desc').value.trim();
+  const monto=parseFloat(document.getElementById('pv-monto').value);
+  if(!desc||!monto){alert('Descripci\u00F3n y monto son obligatorios.');return;}
+  var viaje = window.pvViajeActual || '';
+  if(!previsionDB[viaje])previsionDB[viaje]=[];
+  var prevData = {viajeId: viaje, desc:desc, monto:monto, categoria:document.getElementById('pv-cat').value, nota:document.getElementById('pv-nota').value};
+  var localPrevId = Date.now();
+  previsionDB[viaje].push({id:localPrevId, desc:desc, monto:monto, cat:prevData.categoria, nota:prevData.nota});
+  _db.collection('prevision').add(prevData).then(function(ref){ var items=previsionDB[viaje]; var it=items.find(x=>x.id===localPrevId); if(it) it.id=ref.id; }).catch(function(e){ console.warn('Firestore prev:', e.message); });
+  closeMD('mo-prev'); renderPrevision();
+}
+function delPrevision(viaje,id){
+  if(!confirm('\u00BFEliminar este item?')) return;
+  _db.collection('prevision').doc(String(id)).delete().catch(function(e){ console.warn('Firestore del prev:', e.message); });
+  previsionDB[viaje] = previsionDB[viaje].filter(function(i){ return i.id !== id; });
+  renderPrevision();
+}
+
+// -- CONFIGURACI?N --
+function renderConfigCats(){
+  const viaje=document.getElementById('cfg-viaje-sel').value;
+  const p=configPrecios[viaje]||{general:0,menor2:0,libre:0};
+  document.getElementById('cfg-cats').innerHTML=`
+    <div class="cat-row"><span class="cat-nombre">General</span><input class="cat-input" type="number" id="cp-general" value="${p.general}" placeholder="0"/><span class="cat-mon">USD</span></div>
+    <div class="cat-row"><span class="cat-nombre">Menor de 2 a\u00F1os</span><input class="cat-input" type="number" id="cp-menor2" value="${p.menor2}" placeholder="0"/><span class="cat-mon">USD</span></div>
+    <div class="cat-row"><span class="cat-nombre">Libre</span><input class="cat-input" type="number" value="0" disabled/><span class="cat-mon">USD (siempre 0)</span></div>`;
+}
+function guardarConfigCats(){
+  const viaje=document.getElementById('cfg-viaje-sel').value;
+  const g=parseFloat(document.getElementById('cp-general').value)||0;
+  const m=parseFloat(document.getElementById('cp-menor2').value)||0;
+  configPrecios[viaje]={general:g,menor2:m,libre:0};
+  const c=CLUBS_DATA.find(x=>x.id===viaje);
+  if(c){
+    c.precios={general:g,menor2:m,libre:0};
+    c.grupos.forEach(function(grp){
+      grp.viajeros.forEach(function(v){
+        var precio = v.tarifa==='libre'?0:v.tarifa==='menor2'?m:g;
+        var pagadoNum = parseFloat((v.pagado||'0').replace(/[^0-9.]/g,''))||0;
+        v.saldo = Math.max(0,precio-pagadoNum)===0?'USD 0':'USD '+Math.max(0,precio-pagadoNum);
+      });
+    });
+  }
+  _db.collection('viajes').doc(viaje).update({ precios: {general:g, menor2:m, libre:0} }).catch(function(e){ console.warn('Firestore precios:', e.message); });
+  alert('Precios guardados. General: USD ' + g + ' / Menor 2 a\u00F1os: USD ' + m + '. Saldos actualizados.');
+}
+function guardarCotizaciones() {
+  var brl = parseFloat(document.getElementById("cot-brl").value)||0;
+  var uyu = parseFloat(document.getElementById("cot-uyu").value)||0;
+  var ars = parseFloat(document.getElementById("cot-ars").value)||0;
+  if (!brl&&!uyu&&!ars) { alert("Ingres\u00E1 al menos una cotizaci\u00F3n."); return; }
+  if (brl) cotizaciones.BRL = brl;
+  if (uyu) cotizaciones.UYU = uyu;
+  if (ars) cotizaciones.ARS = ars;
+  // Persistir en Firestore
+  if (typeof _db !== "undefined") {
+    _db.collection("config").doc("cotizaciones").set({ BRL: cotizaciones.BRL, UYU: cotizaciones.UYU, ARS: cotizaciones.ARS })
+      .then(function(){ alert("Cotizaciones guardadas."); })
+      .catch(function(e){ alert("Error al guardar: " + e.message); });
+  } else {
+    alert("Cotizaciones actualizadas en sesi\u00F3n.");
+  }
+}
+
+function showEditV(n,a,doc,nb,vn,cat){
+  document.getElementById('ev-n').value=n||'';document.getElementById('ev-a').value=a||'';
+  document.getElementById('ev-d').value=doc||'';document.getElementById('ev-cat').value=cat||'450';
+  if(nb)document.getElementById('ev-nb').value=nb;if(vn)document.getElementById('ev-vn').value=vn;
+  document.getElementById('mo-ev').classList.add('show');
+}
+function guardarV(){
+  const n=document.getElementById('ev-n').value.trim();
+  if(!n){alert('El nombre es obligatorio.');return;}
+  closeMD('mo-ev');
+  alert('OK Datos actualizados para '+n+' '+document.getElementById('ev-a').value);
+}
+function delViajero(rowId,nombre){
+  if(!confirm('\u00BFEliminar a '+nombre+'?\n\nSus pagos quedan en el historial.'))return;
+  document.getElementById(rowId)?.remove();
+  alert('OK '+nombre+' eliminado.');
+}
+function showMoverMonto(nombre) {
+  document.getElementById('mv-desde-lbl').textContent = nombre;
+  document.getElementById('mv-m').value = '';
+  document.getElementById('mv-mot').value = '';
+  document.getElementById('mv-otro-wrap').style.display = 'none';
+  // Cargar pasajeros del mismo club (excluyendo al propio)
+  const sel = document.getElementById('mv-hacia-sel');
+  sel.innerHTML = '<option value="">Seleccion\u00E1 un pasajero...</option>';
+  const club = CLUBS_DATA.find(c => c.id === currentViajeId);
+  if (club) {
+    club.grupos.forEach(g => g.viajeros.forEach(v => {
+      const full = v.n + ' ' + v.a;
+      if (full !== nombre) {
+        const opt = document.createElement('option');
+        opt.value = full; opt.textContent = full;
+        sel.appendChild(opt);
+      }
+    }));
+  }
+  const optOtro = document.createElement('option');
+  optOtro.value = '__otro__';
+  optOtro.textContent = '+ Otra persona (nuevo registro)';
+  sel.appendChild(optOtro);
+  document.getElementById('mo-mv').classList.add('show');
+}
+function onMvHaciaChange() {
+  const val = document.getElementById('mv-hacia-sel').value;
+  document.getElementById('mv-otro-wrap').style.display = val === '__otro__' ? 'block' : 'none';
+  if (val === '__otro__') {
+    ['mv-otro-n','mv-otro-a','mv-otro-tel','mv-otro-doc'].forEach(id => document.getElementById(id).value='');
+  }
+}
+function confirmarMover() {
+  const de  = document.getElementById('mv-desde-lbl').textContent.trim();
+  const m   = document.getElementById('mv-m').value.trim();
+  const sel = document.getElementById('mv-hacia-sel').value;
+  const mot = document.getElementById('mv-mot').value;
+  if (!m || !sel) { alert('Complet\u00E1 el monto y seleccion\u00E1 el destinatario.'); return; }
+  let dest = sel;
+  let esNuevo = false;
+  if (sel === '__otro__') {
+    const n = document.getElementById('mv-otro-n').value.trim();
+    const a = document.getElementById('mv-otro-a').value.trim();
+    if (!n || !a) { alert('Complet\u00E1 nombre y apellido del nuevo pasajero.'); return; }
+    dest = n + ' ' + a;
+    esNuevo = true;
+  }
+  closeMD('mo-mv');
+  alert('OK Transferencia registrada\n\nDe: ' + de + '\nHacia: ' + dest + (esNuevo ? ' (nuevo registro)' : '') + '\nMonto: USD ' + m + (mot ? '\nMotivo: ' + mot : '') + '\n\nEn producci\u00F3n actualiza saldos en Firestore' + (esNuevo ? ' y crea el nuevo viajero.' : '.'));
+}
+
+
+// -- PAGOS --
+function aprobar(cardId, nombre, monto, moneda, inscripcionId, pagoId, telefono) {
+  moneda = moneda || 'USD';
+  function _hideCard(id) {
+    if (!id) return;
+    var c = document.getElementById(id);
+    if (c) { c.style.opacity='.3'; c.style.pointerEvents='none'; setTimeout(function(){c.style.display='none'; recalcAlertas();},400); }
+  }
+  function _aprobarFinal(montoUSD, cotUsada) {
+    _hideCard(cardId);
+    if (typeof _db !== 'undefined' && inscripcionId && pagoId) {
+      _db.collection('inscripciones').doc(inscripcionId).collection('pagos').doc(pagoId)
+        .update({ estado:'aprobado', monto_usd: parseFloat(montoUSD), cotizacion_usada: cotUsada||1, aprobado_en: new Date().toISOString() })
+        .catch(function(e){ console.warn('Firestore aprobar:', e.message); });
+    }
+    var tel = telefono || '';
+    if (tel) {
+      fetch('/.netlify/functions/notificar-admin', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ tipo:'pago_aprobado', telefono:tel, nombre:nombre, monto:montoUSD, moneda:'USD' })
+      }).catch(function(e){ console.warn('WA error:', e.message); });
+    }
+    recalcAlertas();
+    alert('Pago de USD ' + montoUSD + ' aprobado. WhatsApp enviado a ' + nombre + '.');
+  }
+  if (moneda !== 'USD') {
+    var cot = prompt('Pago en ' + moneda + ' ' + monto + '. Ingres\u00E1 la cotizaci\u00F3n de hoy (' + moneda + ' por USD):');
+    if (cot === null) return;
+    var cotNum = parseFloat(cot);
+    if (!cotNum || cotNum <= 0) { alert('Cotizaci\u00F3n inv\u00E1lida.'); return; }
+    _aprobarFinal((parseFloat(monto)/cotNum).toFixed(2), cotNum);
+  } else {
+    _aprobarFinal(parseFloat(monto), 1);
+  }
+}
+
+function rechazar(cardId){
+  const m=prompt('Motivo del rechazo:');if(m===null)return;
+  const c=document.getElementById(cardId);if(c){c.style.opacity='.3';c.style.pointerEvents='none';setTimeout(()=>c.style.display='none',400);}
+  alert('\u274C Pago rechazado.\n(msg) WhatsApp:\n"Tu comprobante fue rechazado. Motivo: '+(m||'Sin especificar')+'"');
+}
+function setPrecio(sel){if(sel.value==='m'){const p=prompt('Precio manual en USD:');if(p){sel.innerHTML=`<option value="${p}" selected>Manual \u2014 USD ${p}</option><option value="450">General</option><option value="80">Menor 2 a\u00F1os</option><option value="0">Libre</option><option value="m">Cambiar...</option>`;}else sel.value='450';}}
+
+// -- MODALS --
+// Variables para el modal de doc
+let currentDocId = null;
+let currentViajeId = 'v1'; // se actualiza al abrir el detalle
+let docZoomed = false;
+
+function showDocConfirmar(docId, nombre, numDoc, nac, venc, yaConfirmado) {
+  currentDocId = docId;
+  // Status
+  const statusRow = document.getElementById('dc-status-row');
+  const statusLbl = document.getElementById('dc-status-lbl');
+  if (yaConfirmado) {
+    statusRow.className='doc-status-row confirmado';
+    statusLbl.textContent='OK Datos confirmados por el administrador';
+  } else {
+    statusRow.className='doc-status-row pendiente';
+    statusLbl.textContent='Pendiente de confirmaci\u00F3n';
+  }
+  // Datos
+  document.getElementById('dc-nombre').value = nombre || '';
+  document.getElementById('dc-doc').value    = numDoc || '';
+  document.getElementById('dc-nac').value    = nac    || '';
+  document.getElementById('dc-venc').value   = venc   || '';
+  // Reset campos
+  document.getElementById('dc-corr').value = '';
+  docZoomed = false;
+  document.getElementById('zoom-btn').textContent = '(zoom) Ampliar imagen';
+  // Footer ? si ya est? confirmado, cambiar bot?n
+  const foot = document.getElementById('dc-foot');
+  if (yaConfirmado) {
+    foot.innerHTML = `<button class="btn-o" onclick="closeMD('mo-doc')">Cerrar</button>
+      <button style="padding:9px 18px;border:1.5px solid var(--red);border-radius:var(--r);background:transparent;color:var(--red);font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer" onclick="desconfirmarDoc()">X Quitar confirmaci\u00F3n</button>`;
+  } else {
+    foot.innerHTML = `<button class="btn-o" onclick="closeMD('mo-doc')">Cerrar</button>
+      <button class="btn-p g" onclick="confirmarDoc()">OK Confirmar datos</button>`;
+  }
+  document.getElementById('mo-doc').classList.add('show');
+}
+
+function confirmarDoc() {
+  if (!currentDocId) return;
+  var nombre = document.getElementById('dc-nombre').value.trim();
+  var numDoc  = document.getElementById('dc-doc').value.trim();
+  var nac     = document.getElementById('dc-nac').value;
+  var venc    = document.getElementById('dc-venc').value;
+  if (!nombre || !numDoc) {
+    alert('Nombre y n\u00FAmero de documento son obligatorios.');
+    return;
+  }
+  // M7: validar vencimiento contra fecha del viaje
+  if (venc && currentViajeId) {
+    var club = CLUBS_DATA.find(function(c) { return c.id === currentViajeId; });
+    if (club) {
+      var fechaVenc = new Date(venc);
+      var meses = {ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+      var fStr = club.fecha.replace('Salida ','').split(' ');
+      var fechaViaje = (fStr.length === 3)
+        ? new Date(parseInt(fStr[2]), meses[fStr[1].toLowerCase()] || 0, parseInt(fStr[0]))
+        : null;
+      if (fechaViaje && fechaVenc < fechaViaje) {
+        if (!confirm('El documento vence ANTES del viaje. \u00BFConfirmar igual?')) return;
+      } else if (fechaViaje && fechaVenc < new Date(fechaViaje.getTime() + 180*24*60*60*1000)) {
+        if (!confirm('El documento vence en menos de 6 meses del viaje. \u00BFConfirmar igual?')) return;
+      }
+    }
+  }
+  // Actualizar badge en el detalle
+  var badge = document.getElementById('doc-st-' + currentDocId);
+  if (badge) { badge.className = 'badge-doc-confirm confirmado'; badge.textContent = '\u2713 Confirmado'; }
+  // Actualizar texto del viajero en el row
+  var vdocEl = document.querySelector('#vrow-' + currentDocId + ' .vdoc');
+  if (vdocEl && numDoc) {
+    vdocEl.textContent = 'CI ' + numDoc + (nac ? ' \u00B7 Nac ' + nac : '') + (venc ? ' \u00B7 Vence ' + venc : '');
+  }
+  setDocEstado(currentViajeId, nombre, 'confirmado');
+  // Persistir en Firestore
+  if (typeof _db !== 'undefined' && currentInscripcionId && currentDocId) {
+    _db.collection('inscripciones').doc(currentInscripcionId).collection('viajeros').doc(currentDocId)
+      .update({ doc_confirmado: true, nombre_corregido: nombre, numero_documento: numDoc, fecha_nacimiento: nac, fecha_vencimiento: venc })
+      .catch(function(e) { console.warn('Firestore doc confirm:', e.message); });
+  }
+  setTimeout(recalcAlertas, 100);
+  closeMD('mo-doc');
+  alert('Documento de ' + nombre + ' confirmado.');
+}
+
+function desconfirmarDoc() {
+  if (!currentDocId) return;
+  const nombre = document.getElementById('dc-nombre').value.trim();
+  const badge = document.getElementById('doc-st-'+currentDocId);
+  if (badge) { badge.className='badge-doc-confirm pendiente'; badge.textContent='(pendiente) Pendiente'; }
+  setDocEstado(currentViajeId, nombre, 'pendiente');
+  recalcAlertas();
+  closeMD('mo-doc');
+}
+function toggleZoom() {
+  docZoomed = !docZoomed;
+  const box = document.getElementById('dc-img-box');
+  box.style.minHeight = docZoomed ? '400px' : '220px';
+  document.getElementById('zoom-btn').textContent = docZoomed ? '(zoom) Reducir imagen' : '(zoom) Ampliar imagen';
+}
+// -- AGREGAR VIAJERO MANUAL --
+let mavViajeActual = null;
+
+function showMAgregarViajero() {
+  mavViajeActual = currentViajeId;
+  // Reset form \u2014 solo los campos que existen
+  ['mav-n','mav-a','mav-doc','mav-nota','mav-monto'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  ['mav-nac','mav-venc'].forEach(function(id) {
+    var el = document.getElementById(id); if (el) el.value = '';
+  });
+  var monEl = document.getElementById('mav-mon'); if (monEl) monEl.value = 'USD';
+  // Tarifa general por defecto
+  var tarRadio = document.querySelector('input[name="mav-tarifa"][value="general"]');
+  if (tarRadio) tarRadio.checked = true;
+  // Mostrar precios del viaje
+  var club = CLUBS_DATA.find(function(c) { return c.id === mavViajeActual; });
+  var pgEl = document.getElementById('mav-precio-general');
+  var pmEl = document.getElementById('mav-precio-menor2');
+  if (club) {
+    if (pgEl) pgEl.textContent = club.precios.general > 0 ? 'USD ' + club.precios.general : 'Sin precio';
+    if (pmEl) pmEl.textContent = club.precios.menor2  > 0 ? 'USD ' + club.precios.menor2  : 'Sin precio';
+  }
+  document.getElementById('mo-agregar-viajero').classList.add('show');
+}
+
+function filtrarViajeros(query) {
+  const rows = document.querySelectorAll('#vd-viajeros-body tr:not(.tr-group-sep):not([style*="background:var(--bg)"])');
+  rows.forEach(r => {
+    const txt = r.textContent.toLowerCase();
+    r.style.display = (!query || txt.includes(query.toLowerCase())) ? '' : 'none';
+  });
+}
+
+// -- DOC EXTERNO --
+let docExternoId = null;
+function showDocExterno(docId, nombre) {
+  docExternoId = docId;
+  document.getElementById('doc-ext-nombre').textContent = nombre;
+  document.getElementById('doc-ext-txt').textContent = 'Seleccionar archivo';
+  document.getElementById('doc-ext-zone').style.borderColor = 'var(--line2)';
+  document.getElementById('doc-ext-zone').style.background = 'transparent';
+  document.getElementById('doc-ext-prog-wrap').style.display = 'none';
+  document.getElementById('doc-ext-ok').style.display = 'none';
+  ['doc-ext-num','doc-ext-nac','doc-ext-venc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mo-doc-externo').classList.add('show');
+}
+async function onDocExterno(input) {
+  const f = input.files[0]; if (!f) return;
+  const zone = document.getElementById('doc-ext-zone');
+  const progWrap = document.getElementById('doc-ext-prog-wrap');
+  const progBar  = document.getElementById('doc-ext-prog-bar');
+  const okEl     = document.getElementById('doc-ext-ok');
+  zone.style.borderColor = '#2BBFCC';
+  zone.style.background  = '#EBF9FA';
+  document.getElementById('doc-ext-txt').textContent = f.name;
+  progWrap.style.display = 'block';
+  progBar.style.width = '0%';
+  // Simular progreso en demo
+  for (let p=20; p<=100; p+=20) {
+    await new Promise(r=>setTimeout(r,150));
+    progBar.style.width = p+'%';
+  }
+  okEl.style.display = 'block';
+}
+function subirDocExterno() {
+  const nombre = document.getElementById('doc-ext-nombre').textContent;
+  const num    = document.getElementById('doc-ext-num').value.trim();
+  const nac    = document.getElementById('doc-ext-nac').value.trim();
+  const venc   = document.getElementById('doc-ext-venc').value.trim();
+  const ok     = document.getElementById('doc-ext-ok').style.display !== 'none';
+  if (!ok) { alert('Seleccion\u00E1 el archivo primero.'); return; }
+  closeMD('mo-doc-externo');
+  // Actualizar badge y fila
+  const badge = document.getElementById('doc-st-'+docExternoId);
+  if (badge) { badge.className='badge-doc-confirm pendiente'; badge.textContent='(pendiente) Pendiente'; }
+  // Mostrar bot?n de verificar en el row
+  const actsEl = document.querySelector('#vrow-'+docExternoId+' .vrow-acts');
+  if (actsEl) {
+    // reemplazar el bot?n "Subir doc" por "Verificar"
+    const subirBtn = actsEl.querySelector('[onclick*="showDocExterno"]');
+    if (subirBtn) {
+      const verBtn = document.createElement('button');
+      verBtn.className='dbtn';
+      verBtn.textContent='(zoom) Verificar';
+      verBtn.onclick=()=>showDocConfirmar(docExternoId, nombre, num, nac, venc, false);
+      subirBtn.replaceWith(verBtn);
+    }
+  }
+  const detEl = document.getElementById(docExternoId+'-doc-det');
+  if (detEl) detEl.textContent = 'CI '+(num||'\u2014')+' \u00B7 Nac '+(nac||'\u2014')+' \u00B7 Vence '+(venc||'\u2014');
+  alert('OK Documento de '+nombre+' subido correctamente.\nAhora aparece como "Pendiente de confirmaci\u00F3n".\n\nEn producci\u00F3n sube a Firebase Storage y actualiza Firestore.');
+}
+
+function showMD(title){
+  // No usar este modal para comprobantes - usar showComp
+  // Mantener solo para compatibilidad
+  document.getElementById('mo-doc').classList.add('show');
+  document.getElementById('mo-doc').classList.add('show');
+}
+function showMPM() {
+  if (!currentDetalle) { alert('Seleccion\u00E1 un viajero primero desde la tabla.'); return; }
+  var hoy = new Date().toISOString().slice(0,10);
+  var fechaEl = document.getElementById('pm-fecha');
+  if (fechaEl) fechaEl.value = hoy;
+  var montoEl = document.getElementById('pm-monto');
+  if (montoEl) montoEl.value = '';
+  document.getElementById('mo-pm').classList.add('show');
+}
+
+function guardarPagoManual() {
+  if (!currentDetalle) { alert('Error: sin inscripci\u00F3n activa.'); return; }
+  var monto = parseFloat((document.getElementById('pm-monto')||{}).value) || 0;
+  var mon   = (document.getElementById('pm-mon')||{}).value || 'USD';
+  var fecha = (document.getElementById('pm-fecha')||{}).value || new Date().toISOString().slice(0,10);
+  var nota  = ((document.getElementById('pm-nota')||{}).value || '').trim();
+  if (monto <= 0) { alert('Ingres\u00E1 un monto v\u00E1lido.'); return; }
+  var montoUSD = mon === 'USD' ? monto : parseFloat((monto / (cotizaciones[mon] || 1)).toFixed(2));
+  var pago = { monto: monto, moneda: mon, monto_usd: montoUSD, estado: 'aprobado', fecha: fecha, nota: nota };
+  if (!currentDetalle.grupo.pagos) currentDetalle.grupo.pagos = [];
+  currentDetalle.grupo.pagos.push(pago);
+  // Actualizar saldos de viajeros del grupo
+  var nViaj = Math.max(currentDetalle.grupo.viajeros.length, 1);
+  var share = montoUSD / nViaj;
+  currentDetalle.grupo.viajeros.forEach(function(v) {
+    var cur = parseFloat((v.pagado||'USD 0').replace('USD ','')) || 0;
+    v.pagado = 'USD ' + (cur + share).toFixed(0);
+    var sal = parseFloat((v.saldo||'USD 0').replace('USD ','')) || 0;
+    v.saldo = 'USD ' + Math.max(0, sal - share).toFixed(0);
+  });
+  // Persistir en Firestore
+  if (typeof _db !== 'undefined' && currentDetalle.grupo.inscripcionId) {
+    _db.collection('inscripciones').doc(currentDetalle.grupo.inscripcionId)
+      .collection('pagos').add({
+        monto: monto, moneda: mon, monto_usd: montoUSD,
+        estado: 'aprobado', fecha: fecha, nota: nota,
+        manual: true, creado_en: new Date().toISOString()
+      }).catch(function(e){ console.warn('Firestore pago manual:', e.message); });
+  }
+  recalcTotalesClub(currentDetalle.club.id);
+  closeMD('mo-pm');
+  abrirPerfilViajero(currentDetalle.viajero.n + ' ' + currentDetalle.viajero.a, currentDetalle.club.id);
+  alert('Pago de ' + mon + ' ' + monto + ' registrado.');
+}
+function guardarNuevoViaje(editId) {
+  var club    = document.getElementById('nv-club').value.trim();
+  var dest    = document.getElementById('nv-dest').value.trim();
+  var fecha   = document.getElementById('nv-fecha').value;
+  var general = parseFloat(document.getElementById('nv-general').value) || 0;
+  var menor2  = parseFloat(document.getElementById('nv-menor2').value)  || 0;
+  if (!club || !dest) { alert('Club y destino son obligatorios.'); return; }
+  // Formatear fecha YYYY-MM-DD -> "DD mmm YYYY"
+  var meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var fechaLabel = fecha ? (parseInt(fecha.split('-')[2])+' '+meses[parseInt(fecha.split('-')[1])-1]+' '+fecha.split('-')[0]) : 'Fecha a confirmar';
+
+  if (editId) {
+    // Editar viaje existente
+    var c = CLUBS_DATA.find(function(x){ return x.id === editId; });
+    if (!c) return;
+    c.club   = club;
+    c.dest   = dest;
+    c.fecha  = fecha ? 'Salida '+fechaLabel : c.fecha;
+    c.precios.general = general;
+    c.precios.menor2  = menor2;
+    if (typeof _db !== 'undefined') {
+      _db.collection('viajes').doc(editId).update({
+        club: club, destino: dest, fecha_salida: fechaLabel,
+        precios: {general: general, menor2: menor2, libre: 0}
+      }).catch(function(e){ console.warn('Firestore edit viaje:', e.message); });
+    }
+  } else {
+    // Nuevo viaje
+    var colorList = ['p','g','t','a','r'];
+    var newId = 'v' + Date.now();
+    var newClub = {
+      id: newId, club: club, dest: dest,
+      fecha: fecha ? 'Salida '+fechaLabel : 'Fecha a confirmar',
+      color: colorList[Math.floor(Math.random()*colorList.length)],
+      estado: 'activo', precios: {general: general, menor2: menor2, libre: 0},
+      insc: 0, viajeros: 0, cobrado: 'USD 0', pendiente: 'USD 0', grupos: []
+    };
+    CLUBS_DATA.push(newClub);
+    if (typeof _db !== 'undefined') {
+      _db.collection('viajes').doc(newId).set({
+        club: club, destino: dest, fecha_salida: fechaLabel, estado: 'activo',
+        precios: {general: general, menor2: menor2, libre: 0},
+        creado_en: new Date().toISOString()
+      }).catch(function(e){ console.warn('Firestore viaje:', e.message); });
+    }
+  }
+  closeMD('mo-viaje');
+  renderClubs();
+}
+
+function showMV(editId) {
+  var modal = document.getElementById('mo-viaje');
+  var titulo = modal.querySelector('.md-title');
+  var btn    = document.getElementById('nv-btn');
+  var btnDel = document.getElementById('nv-btn-del');
+  if (editId) {
+    var c = CLUBS_DATA.find(function(x){ return x.id === editId; });
+    if (!c) return;
+    titulo.textContent = 'Editar viaje';
+    document.getElementById('nv-club').value   = c.club;
+    document.getElementById('nv-dest').value   = c.dest;
+    document.getElementById('nv-general').value = c.precios.general || '';
+    document.getElementById('nv-menor2').value  = c.precios.menor2  || '';
+    // Convertir fecha "Salida DD mmm YYYY" a YYYY-MM-DD
+    var meses = {ene:'01',feb:'02',mar:'03',abr:'04',may:'05',jun:'06',jul:'07',ago:'08',sep:'09',oct:'10',nov:'11',dic:'12'};
+    var fp = c.fecha.replace('Salida ','').split(' ');
+    if (fp.length === 3) document.getElementById('nv-fecha').value = fp[2]+'-'+(meses[fp[1].toLowerCase()]||'01')+'-'+fp[0].padStart(2,'0');
+    btn.textContent = 'Guardar cambios';
+    btn.onclick = function(){ guardarNuevoViaje(editId); };
+    btnDel.style.display = 'block';
+    btnDel.onclick = function(){ eliminarViaje(editId); };
+  } else {
+    titulo.textContent = 'Crear viaje';
+    ['nv-dest','nv-fecha','nv-general','nv-menor2'].forEach(function(id){ document.getElementById(id).value=''; });
+    document.getElementById('nv-club').selectedIndex = 0;
+    btn.textContent = 'Crear viaje';
+    btn.onclick = function(){ guardarNuevoViaje(null); };
+    btnDel.style.display = 'none';
+  }
+  modal.classList.add('show');
+}
+
+function eliminarViaje(id) {
+  var c = CLUBS_DATA.find(function(x){ return x.id === id; });
+  if (!c) return;
+  if (!confirm('\u00BFEliminar el viaje de ' + c.club + ' a ' + c.dest + '?\nEsta acci\u00F3n no se puede deshacer.')) return;
+  CLUBS_DATA = CLUBS_DATA.filter(function(x){ return x.id !== id; });
+  if (typeof _db !== 'undefined') {
+    _db.collection('viajes').doc(id).delete().catch(function(e){ console.warn('Firestore del viaje:', e.message); });
+  }
+  closeMD('mo-viaje');
+  renderClubs();
+}
+function closeMD(id){document.getElementById(id).classList.remove('show');}
+function toggleSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('sb-ov').classList.toggle('show');}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('sb-ov').classList.remove('show');}
+
+// -- ALERTAS --
+function recalcAlertas() {
+  // Contar docs pendientes en el detalle visible
+  const pendientes = document.querySelectorAll('.badge-doc-confirm.pendiente').length;
+  var pcAll = document.querySelectorAll('.pc'); var pagosCards = 0; pcAll.forEach(function(c){if(c.style.display!=='none' && c.style.opacity!=='.3') pagosCards++;});
+  // Actualizar badge sidebar pagos
+  var badge = document.getElementById('badge-pagos');
+  if (badge) {
+    badge.textContent = pagosCards;
+    badge.style.display = pagosCards > 0 ? 'inline-flex' : 'none';
+  }
+  // Actualizar badge inscripciones (en produccion: contar desde Firestore)
+  // Badge inscripciones: solo mostrar si hay inscripciones sin revisar (estado='nueva')
+  var badgeInsc = document.getElementById('badge-insc');
+  if (badgeInsc) badgeInsc.style.display = 'none'; // Oculto por defecto -- es informativo
+
+  // Banner en dashboard
+  const wrap = document.getElementById('alertas-wrap');
+  if (wrap) {
+    let html = '';
+    if (pagosCards > 0) {
+      html += `<div class="alerta-strip red">
+        <div class="alerta-count">${pagosCards}</div>
+        <div class="alerta-txt">comprobante${pagosCards!==1?'s':''} esperando aprobaci\u00F3n \u2014 el responsable no puede ver su saldo hasta que apruebes</div>
+        <button class="alerta-btn" style="background:var(--red)">Ver pagos \u2193</button>
+      </div>`;
+    }
+    wrap.innerHTML = html;
+  }
+
+  // Banner en detalle de inscripci?n
+  const detalleWrap = document.getElementById('detalle-alertas');
+  if (detalleWrap) {
+    const docsP = document.querySelectorAll('#page-detalle .badge-doc-confirm.pendiente').length;
+    const pagosP = document.querySelectorAll('#page-detalle .badge.pend').length;
+    let dhtml = '';
+    if (docsP > 0) {
+      dhtml += `<div class="alerta-strip amber">
+        <div class="alerta-count">${docsP}</div>
+        <div class="alerta-txt">documento${docsP!==1?'s':''} pendiente${docsP!==1?'s':''} de verificaci\u00F3n \u2014 revis\u00E1 la imagen y confirm\u00E1 los datos</div>
+      </div>`;
+    }
+    if (pagosP > 0) {
+      dhtml += `<div class="alerta-strip red">
+        <div class="alerta-count">${pagosP}</div>
+        <div class="alerta-txt">pago${pagosP!==1?'s':''} pendiente${pagosP!==1?'s':''} de aprobaci\u00F3n</div>
+      </div>`;
+    }
+    detalleWrap.innerHTML = dhtml;
+  }
+}
+
+// doLogin reemplazado por loginConGoogle
+
+// \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+// COLA DE VERIFICACI\u00D3N DE DOCUMENTOS
+// \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+var _colaDocsList  = [];  // [{viajero, inscripcionId, grupoResp}]
+var _colaDocsIdx   = 0;
+var _colaPagosList = [];  // [{pago, inscripcionId, resp, telefono}]
+var _colaPagosIdx  = 0;
+var _colaZoomed    = false;
+
+function construirColaDocs() {
+  _colaDocsList = [];
+  CLUBS_DATA.forEach(function(club) {
+    club.grupos.forEach(function(grp) {
+      grp.viajeros.forEach(function(v) {
+        if (!v.docConfirmado) {  // incluir todos, con o sin doc
+          _colaDocsList.push({
+            viajero: v, inscripcionId: grp.inscripcionId || null,
+            grupoResp: grp.resp, clubId: club.id
+          });
+        }
+      });
+    });
+  });
+}
+
+function construirColaPagos() {
+  _colaPagosList = [];
+  // Buscar todas las tarjetas de pago pendiente visibles
+  document.querySelectorAll('.pc').forEach(function(card) {
+    if (card.style.display === 'none') return;
+    var resp  = card.querySelector('.pc-resp');
+    var monto = card.querySelector('.pc-monto');
+    var mon   = card.querySelector('.pc-mon');
+    var chips = card.querySelectorAll('.pchip');
+    if (!resp || !monto) return;
+    _colaPagosList.push({
+      cardId:    card.id,
+      resp:      resp.textContent,
+      monto:     monto.textContent,
+      moneda:    mon ? mon.textContent : 'USD',
+      viajeros:  Array.from(chips).map(function(c){ return c.textContent; }),
+      det:       card.querySelector('.pc-det') ? card.querySelector('.pc-det').textContent : ''
+    });
+  });
+}
+
+function abrirColaDocs() {
+  construirColaDocs();
+  if (_colaDocsList.length === 0) { alert('No hay documentos pendientes de verificaci\u00F3n.'); return; }
+  _colaDocsIdx = 0;
+  var overlayDocs = document.getElementById('cola-docs-overlay');
+  if (!overlayDocs) { alert('El panel de verificaci\u00F3n no est\u00E1 disponible.'); return; }
+  overlayDocs.classList.add('show');
+  mostrarDocEnCola();
+}
+
+function cerrarColaDocs() {
+  document.getElementById('cola-docs-overlay').classList.remove('show');
+  recalcAlertas();
+}
+
+function mostrarDocEnCola() {
+  var total = _colaDocsList.length;
+  document.getElementById('cola-docs-prog').textContent = (_colaDocsIdx+1) + ' / ' + total;
+  var item = _colaDocsList[_colaDocsIdx];
+  var v    = item.viajero;
+  document.getElementById('cola-doc-nombre').value = (v.n + ' ' + v.a).trim();
+  document.getElementById('cola-doc-num').value    = v.numDoc !== '\u2014' ? v.numDoc : '';
+  document.getElementById('cola-doc-nac').value    = v.nac && v.nac !== '\u2014' ? convertirFechaInput(v.nac) : '';
+  document.getElementById('cola-doc-venc').value   = v.venc && v.venc !== '\u2014' ? convertirFechaInput(v.venc) : '';
+  // Imagen del documento
+  var imgEl = document.getElementById('cola-doc-img');
+  var ph    = document.querySelector('#cola-doc-img-wrap .cola-img-ph');
+  if (v.doc_url && v.doc_url !== 'demo-url') {
+    imgEl.src = v.doc_url; imgEl.style.display = 'block';
+    if (ph) ph.style.display = 'none';
+  } else {
+    imgEl.style.display = 'none';
+    if (ph) ph.style.display = 'block';
+  }
+  // Status
+  var stRow = document.getElementById('cola-doc-status');
+  stRow.className = 'cola-status ' + (v.docConfirmado ? 'confirmado' : 'pendiente');
+  document.getElementById('cola-doc-status-txt').textContent = v.docConfirmado
+    ? 'Ya confirmado \u2014 pod\u00E9s editar si es necesario' : 'Pendiente de confirmaci\u00F3n';
+  _colaZoomed = false;
+  document.getElementById('cola-zoom-btn').textContent = '\u1F50D Ampliar imagen';
+  document.getElementById('cola-doc-img-wrap').style.minHeight = '220px';
+}
+
+function convertirFechaInput(fecha) {
+  // DD/MM/YYYY -> YYYY-MM-DD
+  if (!fecha || fecha === '\u2014') return '';
+  var p = fecha.split('/');
+  if (p.length === 3) return p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+  return fecha;
+}
+
+function toggleZoomCola() {
+  _colaZoomed = !_colaZoomed;
+  document.getElementById('cola-doc-img-wrap').style.minHeight = _colaZoomed ? '420px' : '220px';
+  document.getElementById('cola-zoom-btn').textContent = _colaZoomed ? '\u1F532 Reducir imagen' : '\u1F50D Ampliar imagen';
+}
+
+function colaDocConfirmar() {
+  var item   = _colaDocsList[_colaDocsIdx];
+  var v      = item.viajero;
+  var nombre = document.getElementById('cola-doc-nombre').value.trim();
+  var numDoc = document.getElementById('cola-doc-num').value.trim();
+  var nac    = document.getElementById('cola-doc-nac').value;
+  var venc   = document.getElementById('cola-doc-venc').value;
+  if (!nombre || !numDoc) { alert('Nombre y n\u00FAmero de documento son obligatorios.'); return; }
+
+  // M7: validar vencimiento
+  if (venc && item.clubId) {
+    var club = CLUBS_DATA.find(function(c){ return c.id === item.clubId; });
+    if (club) {
+      var meses = {ene:0,feb:1,mar:2,abr:3,may:4,jun:5,jul:6,ago:7,sep:8,oct:9,nov:10,dic:11};
+      var fStr = club.fecha.replace('Salida ','').split(' ');
+      var fViaje = fStr.length===3 ? new Date(parseInt(fStr[2]),meses[fStr[1].toLowerCase()]||0,parseInt(fStr[0])) : null;
+      var fVenc  = new Date(venc);
+      if (fViaje && fVenc < fViaje) {
+        if (!confirm('El doc vence ANTES del viaje. Confirmar?')) return;
+      } else if (fViaje && fVenc < new Date(fViaje.getTime()+180*24*60*60*1000)) {
+        if (!confirm('El doc vence en menos de 6 meses del viaje. Confirmar igual?')) return;
+      }
+    }
+  }
+
+  // Actualizar en memoria
+  v.docConfirmado = true;
+  v.n = nombre.split(' ')[0]; v.a = nombre.split(' ').slice(1).join(' ');
+  v.numDoc = numDoc;
+  if (nac) v.nac = nac.split('-').reverse().join('/');
+  if (venc) v.venc = venc.split('-').reverse().join('/');
+
+  // Actualizar en Firestore
+  if (typeof _db !== 'undefined' && item.inscripcionId && v.id) {
+    _db.collection('inscripciones').doc(item.inscripcionId).collection('viajeros').doc(v.id)
+      .update({ doc_confirmado:true, nombre_corregido:nombre, numero_documento:numDoc, fecha_nacimiento:nac, fecha_vencimiento:venc })
+      .catch(function(e){ console.warn('Firestore doc cola:', e.message); });
+  }
+
+  // Ir al siguiente
+  _colaDocsList.splice(_colaDocsIdx, 1);
+  if (_colaDocsList.length === 0) {
+    cerrarColaDocs();
+    alert('\u2705 Todos los documentos verificados.');
+    recalcAlertas();
+    return;
+  }
+  if (_colaDocsIdx >= _colaDocsList.length) _colaDocsIdx = 0;
+  mostrarDocEnCola();
+}
+
+function colaDocSiguiente() {
+  if (_colaDocsList.length === 0) { cerrarColaDocs(); return; }
+  _colaDocsIdx = (_colaDocsIdx + 1) % _colaDocsList.length;
+  mostrarDocEnCola();
+}
+
+// \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+// COLA DE REVISI\u00D3N DE PAGOS
+// \u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+function abrirColaPagos() {
+  construirColaPagos();
+  if (_colaPagosList.length === 0) { alert('No hay comprobantes pendientes.'); return; }
+  _colaPagosIdx = 0;
+  document.getElementById('cola-pagos-overlay').classList.add('show');
+  mostrarPagoEnCola();
+}
+
+function cerrarColaPagos() {
+  document.getElementById('cola-pagos-overlay').classList.remove('show');
+  recalcAlertas();
+}
+
+function mostrarPagoEnCola() {
+  var total = _colaPagosList.length;
+  document.getElementById('cola-pagos-prog').textContent = (_colaPagosIdx+1) + ' / ' + total;
+  var item = _colaPagosList[_colaPagosIdx];
+  document.getElementById('cola-pago-monto').textContent = item.monto;
+  document.getElementById('cola-pago-mon').textContent   = item.moneda;
+  document.getElementById('cola-pago-resp').textContent  = item.resp;
+  document.getElementById('cola-pago-viaje').textContent = item.det;
+  var chips = document.getElementById('cola-pago-chips');
+  chips.innerHTML = item.viajeros.map(function(n){ return '<span class="pchip">'+n+'</span>'; }).join('');
+  // Mostrar cotizaci\u00F3n si no es USD
+  var cotWrap = document.getElementById('cola-cotiz-wrap');
+  if (item.moneda !== 'USD') {
+    cotWrap.style.display = 'block';
+    document.getElementById('cola-cot-label').textContent = item.moneda + ' por USD';
+    document.getElementById('cola-cot-val').value = '';
+    document.getElementById('cola-cot-equiv').textContent = '\u2014';
+    document.getElementById('cola-cot-val').oninput = function() {
+      var cot = parseFloat(this.value)||0;
+      document.getElementById('cola-cot-equiv').textContent = cot > 0 ? (parseFloat(item.monto)/cot).toFixed(2) : '\u2014';
+    };
+  } else {
+    cotWrap.style.display = 'none';
+  }
+}
+
+function colaPagosAprobar() {
+  var item = _colaPagosList[_colaPagosIdx];
+  var montoFinal = item.monto;
+  if (item.moneda !== 'USD') {
+    var cot = parseFloat(document.getElementById('cola-cot-val').value)||0;
+    if (!cot) { alert('Ingres\u00E1 la cotizaci\u00F3n antes de aprobar.'); return; }
+    montoFinal = (parseFloat(item.monto)/cot).toFixed(2);
+  }
+  // Ocultar card en dashboard
+  var card = document.getElementById(item.cardId);
+  if (card) { card.style.opacity='.3'; card.style.pointerEvents='none'; setTimeout(function(){card.style.display='none';},300); }
+  // Notificar WhatsApp
+  alert('Pago aprobado para '+item.resp+'. WhatsApp enviado.');
+  _removerPagoCola();
+}
+
+function colaPagesSiguiente() {
+  var m    = prompt('Motivo del rechazo (opcional):') || '';
+  var item = _colaPagosList[_colaPagosIdx];
+  var card = document.getElementById(item.cardId);
+  if (card) {
+    card.style.opacity = '.3';
+    card.style.pointerEvents = 'none';
+    setTimeout(function() { card.style.display = 'none'; }, 300);
+  }
+  if (m) { alert('Rechazo registrado. Motivo: ' + m); }
+  _removerPagoCola();
+}
+
+function _removerPagoCola() {
+  _colaPagosList.splice(_colaPagosIdx, 1);
+  if (_colaPagosList.length === 0) {
+    cerrarColaPagos();
+    alert('\u2705 Todos los comprobantes revisados.');
+    recalcAlertas();
+    return;
+  }
+  if (_colaPagosIdx >= _colaPagosList.length) _colaPagosIdx = 0;
+  mostrarPagoEnCola();
+}
+
+// Atajos de teclado para las colas
+document.addEventListener('keydown', function(e) {
+  var _docEl    = document.getElementById('cola-docs-overlay');
+  var _pagosEl  = document.getElementById('cola-pagos-overlay');
+  var docOpen   = _docEl   ? _docEl.classList.contains('show')   : false;
+  var pagosOpen = _pagosEl ? _pagosEl.classList.contains('show') : false;
+
+  if (docOpen) {
+    if (e.key === 'Enter')  { e.preventDefault(); colaDocConfirmar(); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') colaDocSiguiente();
+    if (e.key === 'Escape') cerrarColaDocs();
+  }
+  if (pagosOpen) {
+    if (e.key === 'a' || e.key === 'A') colaPagosAprobar();
+    if (e.key === 'r' || e.key === 'R') colaPagesSiguiente();
+    if (e.key === 'Escape') cerrarColaPagos();
+  }
+});
+
+// Actualizar botones de cola en recalcAlertas
+
+
+// -- Exponer funciones para onclick= en HTML --
+
+function guardarNuevoViajero() {
+  var n    = (document.getElementById('mav-n')||{}).value||''; n = n.trim();
+  var a    = (document.getElementById('mav-a')||{}).value||''; a = a.trim();
+  var docN = (document.getElementById('mav-doc')||{}).value||''; docN = docN.trim();
+  var nac  = (document.getElementById('mav-nac')||{}).value||'';
+  var venc = (document.getElementById('mav-venc')||{}).value||'';
+  var tarEl= document.querySelector('input[name="mav-tarifa"]:checked');
+  var tar  = tarEl ? tarEl.value : 'general';
+  var monto= parseFloat((document.getElementById('mav-monto')||{}).value)||0;
+  var mon  = (document.getElementById('mav-mon')||{}).value||'USD';
+  var nota = (document.getElementById('mav-nota')||{}).value||''; nota=nota.trim();
+  if (!n || !a) { alert('Nombres y apellidos son obligatorios.'); return; }
+  var club = CLUBS_DATA.find(function(c){ return c.id === mavViajeActual; });
+  if (!club) { alert('Error: no se encontr\u00F3 el viaje activo.'); return; }
+  // Calcular precio seg\u00FAn tarifa
+  var precio = tar==='libre' ? 0 : tar==='menor2' ? (club.precios.menor2||0) : (club.precios.general||0);
+  // Convertir monto a USD
+  var montoUSD = monto;
+  if (mon !== 'USD' && monto > 0) {
+    var cot = cotizaciones[mon] || 1;
+    montoUSD = monto / cot;
+  }
+  var saldo = Math.max(0, precio - montoUSD);
+  var newViajero = {
+    n: n, a: a,
+    numDoc: docN || '\u2014',
+    nac:    nac  ? nac.split('-').reverse().join('/')  : '\u2014',
+    venc:   venc ? venc.split('-').reverse().join('/') : '\u2014',
+    pagado: montoUSD > 0 ? 'USD ' + montoUSD.toFixed(0) : 'USD 0',
+    saldo:  'USD ' + saldo.toFixed(0),
+    tarifa: tar, docConfirmado: false, nota: nota, doc_url: window._mavDocUrl||''
+  };
+  club.grupos.push({ resp: n+' '+a, viajeros: [newViajero] });
+  club.viajeros = (club.viajeros||0) + 1;
+  // Actualizar cobrado del club
+  if (montoUSD > 0) {
+    var cobradoActual = parseFloat((club.cobrado||'USD 0').replace('USD ',''))||0;
+    club.cobrado = 'USD ' + (cobradoActual + montoUSD).toFixed(0);
+  }
+  // Actualizar pendiente del club
+  var pendienteActual = parseFloat((club.pendiente||'USD 0').replace('USD ',''))||0;
+  club.pendiente = 'USD ' + (pendienteActual + saldo).toFixed(0);
+  // Persistir en Firestore
+  if (typeof _db !== 'undefined') {
+    _db.collection('inscripciones').add({
+      responsable: n+' '+a, club: club.club, viajeId: mavViajeActual,
+      telefono_clean: '', estado: 'nueva',
+      token_estado: Math.random().toString(36).slice(2)+Date.now().toString(36),
+      creado_en: new Date().toISOString()
+    }).then(function(ref) {
+      _db.collection('inscripciones').doc(ref.id).collection('viajeros').add({
+        nombres: n, apellidos: a, numero_documento: docN,
+        fecha_nacimiento: nac, fecha_vencimiento: venc,
+        categoria: tar, doc_confirmado: false, nota: nota,
+        doc_url: window._mavDocUrl || ''
+      });
+      window._mavDocUrl = '';
+      if (montoUSD > 0) {
+        _db.collection('inscripciones').doc(ref.id).collection('pagos').add({
+          monto: monto, moneda: mon, monto_usd: montoUSD,
+          estado: 'aprobado', cotizacion_usada: mon==='USD'?1:(cotizaciones[mon]||1),
+          creado_en: new Date().toISOString()
+        });
+      }
+    }).catch(function(e){ console.warn('Firestore viajero manual:', e.message); });
+  }
+  recalcTotalesClub(mavViajeActual);
+  closeMD('mo-agregar-viajero');
+  showViajeDetalle(mavViajeActual);
+  alert('Viajero '+n+' '+a+' agregado.' + (montoUSD>0?' Abono de USD '+montoUSD.toFixed(0)+' registrado.':''));
+}
+
+function recalcTotalesClub(clubId) {
+  var club = CLUBS_DATA.find(function(c){ return c.id === clubId; });
+  if (!club) return;
+  var totalCobrado = 0;
+  var totalPendiente = 0;
+  club.grupos.forEach(function(g) {
+    g.viajeros.forEach(function(v) {
+      var cob = parseFloat((v.pagado||'0').replace('USD ',''))||0;
+      var sal = parseFloat((v.saldo||'0').replace('USD ',''))||0;
+      totalCobrado   += cob;
+      totalPendiente += sal;
+    });
+  });
+  club.cobrado  = 'USD ' + totalCobrado.toFixed(0);
+  club.pendiente= 'USD ' + totalPendiente.toFixed(0);
+  club.insc     = club.grupos.length;
+  club.viajeros = club.grupos.reduce(function(s,g){ return s+g.viajeros.length; }, 0);
+}
+
+function onTarifaChange() {
+  var tar = document.querySelector('input[name="mav-tarifa"]:checked');
+  if (!tar) return;
+  var compWrap = document.getElementById('mav-comp-wrap');
+  if (compWrap) compWrap.style.display = tar.value === 'libre' ? 'none' : 'block';
+  // Highlight tarifa seleccionada
+  ['general','menor2','libre'].forEach(function(t) {
+    var el = document.getElementById('mav-t-'+t);
+    if (el) el.style.borderColor = (tar.value===t) ? 'var(--purple)' : 'var(--line2)';
+  });
+}
+
+function onMavDocFile(inp) {
+  if (!inp.files[0]) return;
+  var f = inp.files[0];
+  var txt = document.getElementById('mav-doc-txt');
+  var prog = document.getElementById('mav-doc-prog-wrap');
+  var bar  = document.getElementById('mav-doc-prog-bar');
+  var ok   = document.getElementById('mav-doc-ok');
+  if (txt) txt.textContent = f.name;
+  if (prog) prog.style.display = 'block';
+  // Subir a Firebase Storage
+  if (typeof _storage !== 'undefined') {
+    var path = 'docs/' + Date.now() + '_' + f.name;
+    var ref  = _storage.ref(path);
+    var task = ref.put(f);
+    task.on('state_changed', function(snap) {
+      var pct = (snap.bytesTransferred / snap.totalBytes * 100).toFixed(0);
+      if (bar) bar.style.width = pct + '%';
+    }, function(e) {
+      console.warn('Storage doc:', e.message);
+      if (ok) { ok.textContent = '\u26A0\uFE0F Error al subir'; ok.style.display='block'; ok.style.color='var(--red)'; }
+    }, function() {
+      task.snapshot.ref.getDownloadURL().then(function(url) {
+        window._mavDocUrl = url;
+        if (ok) { ok.textContent = '\u2713 Documento listo'; ok.style.display='block'; ok.style.color='var(--green)'; }
+      });
+    });
+  } else {
+    // Demo: simular subida
+    window._mavDocUrl = 'demo-' + f.name;
+    if (bar) { bar.style.width='100%'; }
+    setTimeout(function() { if (ok) { ok.textContent='\u2713 Listo'; ok.style.display='block'; } }, 500);
+  }
+}
+
+function onMavCompFile(inp) {
+  if (!inp.files[0]) return;
+  var f = inp.files[0];
+  var txt = document.getElementById('mav-comp-txt');
+  var prog = document.getElementById('mav-comp-prog-wrap');
+  var bar  = document.getElementById('mav-comp-prog-bar');
+  var ok   = document.getElementById('mav-comp-ok');
+  if (txt) txt.textContent = f.name;
+  if (prog) prog.style.display = 'block';
+  if (typeof _storage !== 'undefined') {
+    var path = 'comprobantes/' + Date.now() + '_' + f.name;
+    var ref  = _storage.ref(path);
+    var task = ref.put(f);
+    task.on('state_changed', function(snap) {
+      var pct = (snap.bytesTransferred / snap.totalBytes * 100).toFixed(0);
+      if (bar) bar.style.width = pct + '%';
+    }, function(e) {
+      console.warn('Storage comp:', e.message);
+    }, function() {
+      task.snapshot.ref.getDownloadURL().then(function(url) {
+        window._mavCompUrl = url;
+        if (ok) { ok.textContent='\u2713 Comprobante listo'; ok.style.display='block'; ok.style.color='var(--green)'; }
+      });
+    });
+  } else {
+    window._mavCompUrl = 'demo-' + f.name;
+    if (bar) bar.style.width = '100%';
+    setTimeout(function() { if (ok) { ok.textContent='\u2713 Listo'; ok.style.display='block'; } }, 500);
+  }
+}
+
+// \u2500\u2500 GESTI\u00D3N DE CLUBES \u2500\u2500
+var CLUBS_LISTA = [];
+var _editandoClubId = null;
+
+function renderClubesCfg() {
+  var list = document.getElementById('clubes-list-cfg');
+  if (!list) return;
+  if (!CLUBS_LISTA.length) {
+    list.innerHTML = '<div style="text-align:center;padding:1.5rem;color:var(--ink3);font-size:13px">No hay clubes. Agreg\u00E1 el primero.</div>';
+    return;
+  }
+  list.innerHTML = '';
+  CLUBS_LISTA.forEach(function(c) {
+    var bg  = c.estado === 'activo' ? '#E8F9F2' : '#F1F5F9';
+    var col = c.estado === 'activo' ? '#1DB87A' : '#94A3B8';
+    var lbl = c.estado === 'activo' ? 'Activo' : 'Inactivo';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border:1.5px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:var(--white)';
+    var nombre = document.createElement('span');
+    nombre.style.cssText = 'font-size:14px;font-weight:600';
+    nombre.textContent = c.nombre;
+    var right = document.createElement('div');
+    right.style.cssText = 'display:flex;align-items:center;gap:8px';
+    var badge = document.createElement('span');
+    badge.style.cssText = 'font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:'+bg+';color:'+col;
+    badge.textContent = lbl;
+    var btn = document.createElement('button');
+    btn.className = 'btn-o';
+    btn.style.cssText = 'font-size:11px;padding:4px 10px';
+    btn.textContent = 'Editar';
+    (function(id){ btn.addEventListener('click', function(){ editarClub(id); }); })(c.id);
+    right.appendChild(badge);
+    right.appendChild(btn);
+    row.appendChild(nombre);
+    row.appendChild(right);
+    list.appendChild(row);
+  });
+}
+
+function showMNuevoClub() {
+  _editandoClubId = null;
+  document.getElementById('mc-title').textContent = 'Agregar club';
+  document.getElementById('mc-nombre').value = '';
+  var radio = document.querySelector('input[name="mc-estado"][value="activo"]');
+  if (radio) radio.checked = true;
+  document.getElementById('mc-btn').textContent = 'Agregar club';
+  document.getElementById('mc-btn-del').style.display = 'none';
+  document.getElementById('mo-club').classList.add('show');
+}
+
+function editarClub(id) {
+  var c = CLUBS_LISTA.find(function(x){ return x.id===id; });
+  if (!c) return;
+  _editandoClubId = id;
+  document.getElementById('mc-title').textContent = 'Editar club';
+  document.getElementById('mc-nombre').value = c.nombre;
+  var radio = document.querySelector('input[name="mc-estado"][value="'+c.estado+'"]');
+  if (radio) radio.checked = true;
+  document.getElementById('mc-btn').textContent = 'Guardar cambios';
+  document.getElementById('mc-btn-del').style.display = 'block';
+  document.getElementById('mo-club').classList.add('show');
+}
+
+function guardarClub() {
+  var nombre = document.getElementById('mc-nombre').value.trim();
+  if (!nombre) { alert('El nombre del club es obligatorio.'); return; }
+  var estadoEl = document.querySelector('input[name="mc-estado"]:checked');
+  var estado = estadoEl ? estadoEl.value : 'activo';
+  if (_editandoClubId) {
+    var c = CLUBS_LISTA.find(function(x){ return x.id===_editandoClubId; });
+    if (c) { c.nombre=nombre; c.estado=estado; }
+    if (typeof _db!=='undefined') {
+      _db.collection('clubes').doc(_editandoClubId).update({nombre:nombre,estado:estado})
+        .catch(function(e){ console.warn('Firestore club edit:',e.message); });
+    }
+  } else {
+    var newId = 'club_'+Date.now();
+    CLUBS_LISTA.push({id:newId,nombre:nombre,estado:estado});
+    if (typeof _db!=='undefined') {
+      _db.collection('clubes').doc(newId).set({nombre:nombre,estado:estado})
+        .then(function(){ console.log('Club guardado en Firestore:', nombre); })
+        .catch(function(e){
+          alert('Error al guardar el club: ' + e.message + '\n\nVerific\u00E1 las reglas de Firestore para la colecci\u00F3n "clubes".');
+          console.error('Firestore club add:', e);
+        });
+    }
+  }
+  closeMD('mo-club');
+  renderClubesCfg();
+  actualizarSelectoresClub();
+}
+
+function eliminarClub() {
+  if (!_editandoClubId) return;
+  var c = CLUBS_LISTA.find(function(x){ return x.id===_editandoClubId; });
+  if (!c) return;
+  if (!confirm('\u00BFEliminar el club "'+c.nombre+'"?')) return;
+  CLUBS_LISTA = CLUBS_LISTA.filter(function(x){ return x.id!==_editandoClubId; });
+  if (typeof _db!=='undefined') {
+    _db.collection('clubes').doc(_editandoClubId).delete()
+      .catch(function(e){ console.warn('Firestore club del:',e.message); });
+  }
+  closeMD('mo-club');
+  renderClubesCfg();
+  actualizarSelectoresClub();
+}
+
+function actualizarSelectoresClub() {
+  var sel = document.getElementById('nv-club');
+  if (!sel) return;
+  var activos = CLUBS_LISTA.filter(function(c){ return c.estado==='activo'; });
+  sel.innerHTML = activos.map(function(c){
+    return '<option value="'+c.nombre+'">'+c.nombre+'</option>';
+  }).join('') + '<option value="__otro__">Otro...</option>';
+}
+
+function cargarClubesDesdeFirestore() {
+  if (typeof _db==='undefined') return;
+  _db.collection('clubes').get().then(function(snap) {
+    CLUBS_LISTA = [];
+    snap.forEach(function(docRef) {
+      var d = docRef.data();
+      CLUBS_LISTA.push({id:docRef.id,nombre:d.nombre,estado:d.estado||'activo'});
+    });
+    renderClubesCfg();
+    actualizarSelectoresClub();
+  }).catch(function(e){ console.warn('Firestore clubes:',e.message); });
+}
+
+// renderConfigCats: reemplazar para mostrar clubes
+function renderConfigCats() {
+  cargarClubesDesdeFirestore();
+}
+
+function editarViajeroIdx(idx) {
+  var vData = (window._detalleViajeros || [])[idx];
+  if (!vData) return;
+  // Llenar el modal de agregar viajero con los datos actuales
+  var el = function(id){ return document.getElementById(id); };
+  if (el('mav-n')) el('mav-n').value = vData.n || '';
+  if (el('mav-a')) el('mav-a').value = vData.a || '';
+  if (el('mav-doc')) el('mav-doc').value = vData.numDoc !== '\u2014' ? vData.numDoc : '';
+  if (el('mav-nota')) el('mav-nota').value = vData.nota || '';
+  // Convertir fecha DD/MM/YYYY a YYYY-MM-DD
+  function toInput(f) {
+    if (!f || f==='\u2014') return '';
+    var p=f.split('/'); return p.length===3 ? p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0') : f;
+  }
+  if (el('mav-nac')) el('mav-nac').value = toInput(vData.nac);
+  if (el('mav-venc')) el('mav-venc').value = toInput(vData.venc);
+  var tarRadio = document.querySelector('input[name="mav-tarifa"][value="'+(vData.tarifa||'general')+'"]');
+  if (tarRadio) tarRadio.checked = true;
+  // Guardar referencia al viajero que se est\u00E1 editando
+  window._editandoViajero = vData;
+  document.getElementById('mo-agregar-viajero').classList.add('show');
+}
+
+function cargarCotizacionesDesdeFirestore() {
+  if (typeof _db === "undefined") return;
+  _db.collection("config").doc("cotizaciones").get().then(function(doc) {
+    if (doc.exists) {
+      var d = doc.data();
+      if (d.BRL) cotizaciones.BRL = d.BRL;
+      if (d.UYU) cotizaciones.UYU = d.UYU;
+      if (d.ARS) cotizaciones.ARS = d.ARS;
+      // Actualizar los inputs de config si est\u00E1n visibles
+      ["brl","uyu","ars"].forEach(function(k) {
+        var el = document.getElementById("cot-"+k);
+        if (el) el.value = cotizaciones[k.toUpperCase()];
+      });
+    }
+  }).catch(function(e){ console.warn("Firestore cotizaciones:", e.message); });
+}
+
+if (typeof nav !== 'undefined') window.nav = nav;
+if (typeof showDetalle !== 'undefined') window.showDetalle = showDetalle;
+if (typeof showViajeDetalle !== 'undefined') window.showViajeDetalle = showViajeDetalle;
+if (typeof aprobar !== 'undefined') window.aprobar = aprobar;
+if (typeof rechazar !== 'undefined') window.rechazar = rechazar;
+if (typeof showMD !== 'undefined') window.showMD = showMD;
+if (typeof showMPM !== 'undefined') window.showMPM = showMPM;
+if (typeof showMV !== 'undefined') window.showMV = showMV;
+if (typeof closeMD !== 'undefined') window.closeMD = closeMD;
+if (typeof toggleSB !== 'undefined') window.toggleSB = toggleSB;
+if (typeof closeSB !== 'undefined') window.closeSB = closeSB;
+if (typeof setPrecio !== 'undefined') window.setPrecio = setPrecio;
+if (typeof confirmarDoc !== 'undefined') window.confirmarDoc = confirmarDoc;
+if (typeof desconfirmarDoc !== 'undefined') window.desconfirmarDoc = desconfirmarDoc;
+if (typeof showEditV !== 'undefined') window.showEditV = showEditV;
+if (typeof delViajero !== 'undefined') window.delViajero = delViajero;
+if (typeof showMoverMonto !== 'undefined') window.showMoverMonto = showMoverMonto;
+if (typeof onMvHaciaChange !== 'undefined') window.onMvHaciaChange = onMvHaciaChange;
+if (typeof confirmarMover !== 'undefined') window.confirmarMover = confirmarMover;
+if (typeof showMAgregarViajero !== 'undefined') window.showMAgregarViajero = showMAgregarViajero;
+if (typeof onTarifaChange !== 'undefined') window.onTarifaChange = onTarifaChange;
+if (typeof onMavDocFile !== 'undefined') window.onMavDocFile = onMavDocFile;
+if (typeof onMavCompFile !== 'undefined') window.onMavCompFile = onMavCompFile;
+if (typeof guardarNuevoViajero !== 'undefined') window.guardarNuevoViajero = guardarNuevoViajero;
+if (typeof filtrarViajeros !== 'undefined') window.filtrarViajeros = filtrarViajeros;
+if (typeof showDocConfirmar !== 'undefined') window.showDocConfirmar = showDocConfirmar;
+if (typeof toggleZoom !== 'undefined') window.toggleZoom = toggleZoom;
+if (typeof showDocExterno !== 'undefined') window.showDocExterno = showDocExterno;
+if (typeof onDocExterno !== 'undefined') window.onDocExterno = onDocExterno;
+if (typeof subirDocExterno !== 'undefined') window.subirDocExterno = subirDocExterno;
+if (typeof showMGasto !== 'undefined') window.showMGasto = showMGasto;
+if (typeof editGasto !== 'undefined') window.editGasto = editGasto;
+if (typeof delGasto !== 'undefined') window.delGasto = delGasto;
+if (typeof onGFile !== 'undefined') window.onGFile = onGFile;
+if (typeof agregarGasto !== 'undefined') window.agregarGasto = agregarGasto;
+if (typeof filtrarGastos !== 'undefined') window.filtrarGastos = filtrarGastos;
+if (typeof switchGTab !== 'undefined') window.switchGTab = switchGTab;
+if (typeof showMPrevision !== 'undefined') window.showMPrevision = showMPrevision;
+if (typeof agregarPrevision !== 'undefined') window.agregarPrevision = agregarPrevision;
+if (typeof delPrevision !== 'undefined') window.delPrevision = delPrevision;
+if (typeof renderConfigCats !== 'undefined') window.renderConfigCats = renderConfigCats;
+if (typeof guardarConfigCats !== 'undefined') window.guardarConfigCats = guardarConfigCats;
+if (typeof guardarCotizaciones !== 'undefined') window.guardarCotizaciones = guardarCotizaciones;
+if (typeof renderPrevision !== 'undefined') window.renderPrevision = renderPrevision;
+if (typeof recalcAlertas !== 'undefined') window.recalcAlertas = recalcAlertas;
+if (typeof onMonedaChange !== 'undefined') window.onMonedaChange = onMonedaChange;
+if (typeof calcCotizacion !== 'undefined') window.calcCotizacion = calcCotizacion;
+
+
+
+// -- Ver comprobante --
+function showComp(btn) {
+  var card = btn.closest('.pc');
+  var resp = card ? card.querySelector('.pc-resp') : null;
+  document.getElementById('comp-resp').textContent = resp ? resp.textContent : 'Responsable';
+  document.getElementById('comp-fecha').textContent = new Date().toLocaleDateString('es-UY', {day:'2-digit',month:'2-digit',year:'numeric', hour:'2-digit', minute:'2-digit'});
+  document.getElementById('mo-comp').classList.add('show');
+}
+
+// -- Gastos: navegacion por viaje --
+function renderGastosViajeBtns() {
+  var btns = document.getElementById('gastos-viaje-btns');
+  if (!btns) return;
+  btns.innerHTML = '';
+  var colors = {p:'var(--gp)',b:'var(--gb)',a:'var(--ga)',g:'var(--gg)',gr:'linear-gradient(135deg,#94A3B8,#CBD5E1)'};
+  CLUBS_DATA.forEach(function(c) {
+    if (c.estado !== 'activo') return;
+    var btn = document.createElement('button');
+    btn.style.cssText = 'padding:12px 20px;border:none;border-radius:var(--r);color:#fff;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;background:' + (colors[c.color]||'var(--gp)') + ';box-shadow:0 4px 12px rgba(0,0,0,.15)';
+    btn.innerHTML = c.club + '<br><span style="font-size:11px;opacity:.8">' + c.dest + ' \u00B7 ' + c.fecha + '</span>';
+    btn.onclick = function() { abrirViajeGastos(c.id); };
+    btns.appendChild(btn);
+  });
+}
+function abrirViajeGastos(viajeId) {
+  gFiltro = viajeId;
+  var c = CLUBS_DATA.find(function(x){return x.id===viajeId;});
+  document.getElementById('gastos-titulo').textContent = c ? c.club + ' \u2014 ' + c.dest : '';
+  document.getElementById('gastos-sel-screen').style.display = 'none';
+  document.getElementById('gastos-content').style.display = 'block';
+  // Actualizar selector oculto para que renderGastos funcione
+  renderGastos();
+}
+function volverGastos() {
+  document.getElementById('gastos-sel-screen').style.display = 'block';
+  document.getElementById('gastos-content').style.display = 'none';
+  gFiltro = '';
+}
+
+// -- Prevision: navegacion por viaje --
+function renderPrevViajeBtns() {
+  var btns = document.getElementById('prev-viaje-btns');
+  if (!btns) return;
+  btns.innerHTML = '';
+  var colors = {p:'var(--gp)',b:'var(--gb)',a:'var(--ga)',g:'var(--gg)',gr:'linear-gradient(135deg,#94A3B8,#CBD5E1)'};
+  CLUBS_DATA.forEach(function(c) {
+    if (c.estado !== 'activo') return;
+    var btn = document.createElement('button');
+    btn.style.cssText = 'padding:12px 20px;border:none;border-radius:var(--r);color:#fff;font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;background:' + (colors[c.color]||'var(--gp)') + ';box-shadow:0 4px 12px rgba(0,0,0,.15)';
+    btn.innerHTML = c.club + '<br><span style="font-size:11px;opacity:.8">' + c.dest + ' \u00B7 ' + c.fecha + '</span>';
+    btn.onclick = function() { abrirViajePrev(c.id); };
+    btns.appendChild(btn);
+  });
+}
+function abrirViajePrev(viajeId) {
+  var c = CLUBS_DATA.find(function(x){return x.id===viajeId;});
+  document.getElementById('prev-titulo').textContent = c ? c.club + ' \u2014 ' + c.dest : '';
+  document.getElementById('prev-sel-screen').style.display = 'none';
+  document.getElementById('prev-content').style.display = 'block';
+  window.pvViajeActual = viajeId;
+  renderPrevision();
+}
+function volverPrev() {
+  document.getElementById('prev-sel-screen').style.display = 'block';
+  document.getElementById('prev-content').style.display = 'none';
+}
+
+// -- Clic en viajero desde tabla de viaje -> abrir su inscripcion --
+function abrirPerfilViajero(nombre, viajeId) {
+  var club = CLUBS_DATA.find(function(c){ return c.id === viajeId; });
+  if (!club) return;
+  var grupoEncontrado = null;
+  var viajeroEncontrado = null;
+  club.grupos.forEach(function(g) {
+    g.viajeros.forEach(function(v) {
+      if ((v.n + ' ' + v.a).trim() === nombre.trim()) {
+        grupoEncontrado = g; viajeroEncontrado = v;
+      }
+    });
+  });
+  if (!grupoEncontrado) return;
+  currentDetalle = { club: club, grupo: grupoEncontrado, viajero: viajeroEncontrado };
+  window._detalleViajeros = grupoEncontrado.viajeros;
+
+  function el(id){ return document.getElementById(id); }
+  if (el('det-responsable')) el('det-responsable').textContent = grupoEncontrado.resp || '\u2014';
+  if (el('det-telefono'))    el('det-telefono').textContent    = grupoEncontrado.telefono || '\u2014';
+  if (el('det-club'))        el('det-club').textContent        = club.club;
+  if (el('det-viaje'))       el('det-viaje').textContent       = club.dest + ' \u00B7 ' + club.fecha;
+  if (el('det-fecha'))       el('det-fecha').textContent       = grupoEncontrado.inscripcionId ? 'Desde formulario' : 'Registro manual';
+
+  // Viajeros
+  var vbody = el('detalle-viajeros-body');
+  if (vbody) {
+    vbody.innerHTML = '';
+    grupoEncontrado.viajeros.forEach(function(v, vi) {
+      var row = document.createElement('div');
+      row.style.cssText = 'padding:10px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px';
+      var docSt = v.docConfirmado ? '<span style="color:#1DB87A;font-size:12px;font-weight:700">\u2713 Verificado</span>' : '<span style="color:#F5A623;font-size:12px">Pendiente</span>';
+      var inner = document.createElement('div');
+      inner.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:flex-start">'
+        + '<div><div style="font-weight:700;font-size:14px">' + v.n + ' ' + v.a + '</div>'
+        + '<div style="font-size:12px;color:#8A8799;margin-top:3px">CI: ' + (v.numDoc||'\u2014') + ' \u00B7 Nac: ' + (v.nac||'\u2014') + (v.venc && v.venc !== '\u2014' ? ' \u00B7 Vence: ' + v.venc : '') + '</div>'
+        + '<div style="font-size:12px;color:#8A8799;margin-top:2px">Tarifa: ' + (v.tarifa||'general') + '</div></div>'
+        + '<div style="text-align:right">' + docSt
+        + '<div style="font-size:12px;margin-top:4px">Pagado: <strong>' + (v.pagado||'USD 0') + '</strong></div>'
+        + '<div style="font-size:12px">Saldo: <strong style="color:#F5A623">' + (v.saldo||'USD 0') + '</strong></div>'
+        + '</div></div>';
+      row.appendChild(inner);
+      var btns = document.createElement('div');
+      btns.style.cssText = 'margin-top:8px;display:flex;gap:6px';
+      var btnEdit = document.createElement('button');
+      btnEdit.className = 'btn-o'; btnEdit.style.cssText = 'font-size:11px;padding:4px 10px';
+      btnEdit.textContent = 'Editar datos';
+      (function(idx){ btnEdit.addEventListener('click', function(){ editarViajeroIdx(idx); }); })(vi);
+      btns.appendChild(btnEdit);
+      var btnDel = document.createElement('button');
+      btnDel.className = 'btn-o';
+      btnDel.style.cssText = 'font-size:11px;padding:4px 10px;color:#EF4444;border-color:#EF4444';
+      btnDel.textContent = 'Eliminar';
+      (function(vIdx, gRef, cRef){
+        btnDel.addEventListener('click', function(){
+          if (!confirm('\u00BFEliminar a ' + gRef.viajeros[vIdx].n + ' ' + gRef.viajeros[vIdx].a + '?')) return;
+          gRef.viajeros.splice(vIdx, 1);
+          if (gRef.viajeros.length === 0) cRef.grupos = cRef.grupos.filter(function(g){ return g !== gRef; });
+          recalcTotalesClub(cRef.id);
+          if (gRef.viajeros.length > 0) {
+            abrirPerfilViajero(gRef.viajeros[0].n + ' ' + gRef.viajeros[0].a, cRef.id);
+          } else {
+            nav('clubs', Array.from(document.querySelectorAll('.ni')).find(function(n){ return n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'clubs'"); }));
+          }
+        });
+      })(vi, grupoEncontrado, club);
+      btns.appendChild(btnDel);
+      if (v.doc_url) {
+        var btnDoc = document.createElement('button');
+        btnDoc.className = 'btn-o'; btnDoc.style.cssText = 'font-size:11px;padding:4px 10px';
+        btnDoc.textContent = 'Ver doc';
+        (function(url){ btnDoc.addEventListener('click', function(){ window.open(url, '_blank'); }); })(v.doc_url);
+        btns.appendChild(btnDoc);
+      }
+      row.appendChild(btns);
+      vbody.appendChild(row);
+    });
+  }
+
+  // Pagos
+  var pgbody = el('det-pagos-body');
+  if (pgbody) {
+    var pagos = grupoEncontrado.pagos || [];
+    if (!pagos.length) {
+      pgbody.innerHTML = '<div style="text-align:center;padding:1rem;color:#8A8799;font-size:13px">Sin pagos registrados.</div>';
+    } else {
+      pgbody.innerHTML = '';
+      pagos.forEach(function(p) {
+        var prow = document.createElement('div');
+        prow.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:9px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:6px';
+        prow.innerHTML = '<div><div style="font-weight:700">' + (p.moneda||'USD') + ' ' + p.monto + '</div>'
+          + '<div style="font-size:12px;color:#8A8799">' + (p.fecha||'') + (p.nota ? ' \u00B7 ' + p.nota : '') + '</div></div>'
+          + '<span style="font-size:11px;font-weight:700;color:#1DB87A">' + (p.estado||'aprobado') + '</span>';
+        pgbody.appendChild(prow);
+      });
+    }
+  }
+
+  // Saldo total
+  var totalPagado = (grupoEncontrado.pagos||[])
+    .filter(function(p){ return p.estado === 'aprobado'; })
+    .reduce(function(s,p){ return s + (parseFloat(p.monto_usd||p.monto||0)); }, 0);
+  var sbody = el('det-saldo-body');
+  if (sbody) {
+    sbody.innerHTML = '<div style="display:flex;justify-content:space-between;padding:8px 0">'
+      + '<span style="color:rgba(255,255,255,.6)">Total abonado</span><strong style="color:#fff">USD ' + totalPagado.toFixed(0) + '</strong></div>';
+  }
+  var stot = el('det-saldo-total');
+  if (stot) {
+    var totalPendiente = grupoEncontrado.viajeros.reduce(function(s,v){
+      return s + (parseFloat((v.saldo||'0').replace('USD ',''))||0);
+    }, 0);
+    stot.textContent = 'USD ' + totalPendiente.toFixed(0);
+  }
+
+  showDetalle();
+}
+

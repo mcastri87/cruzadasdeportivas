@@ -1,0 +1,25 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Headers generales — sin COOP ni COEP para no romper Firebase Auth popup
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    # Cross-Origin-Opener-Policy debe ser unsafe-none para que Firebase popup funcione
+    Cross-Origin-Opener-Policy = "unsafe-none"
+
+[[headers]]
+  for = "/estado.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

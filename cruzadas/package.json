@@ -1,0 +1,9 @@
+{
+  "name": "cruzadas-deportivas",
+  "version": "1.0.0",
+  "description": "Plataforma de inscripción Cruzadas Deportivas",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  }
+}
